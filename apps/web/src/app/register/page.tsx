@@ -29,6 +29,7 @@ import {
   type AppearanceMode,
 } from "@education-os/ui";
 import { useAppUi } from "@/components/providers";
+import { EducationOSLogo } from "@/components/education-os-logo";
 import { PasswordField } from "@/components/password-strength";
 
 type SignupTab = "education_centre" | "teacher" | "parent_guardian" | "student";
@@ -166,12 +167,9 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen px-4 py-5 md:px-8">
-      <header className="mx-auto flex w-full max-w-2xl items-center justify-between">
-        <Link href="/login" className="flex items-center gap-2.5">
-          <div className="brand-bg flex h-9 w-9 items-center justify-center rounded-2xl text-sm font-bold">
-            E
-          </div>
-          <span className="font-display ink-primary text-sm font-bold">EducationOS</span>
+      <header className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
+        <Link href="/login" className="inline-flex items-center py-1">
+          <EducationOSLogo size="lg" />
         </Link>
 
         <div className="flex items-center gap-2">

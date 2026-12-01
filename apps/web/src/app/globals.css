@@ -106,6 +106,47 @@ body {
   letter-spacing: -0.028em;
 }
 
+/* Apple Keynote-grade EducationOS Wordmark — adapts to Light, Tinted, Dark & all accent colors */
+.edu-logo-wordmark {
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Display",
+    "Inter Variable",
+    sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.044em;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+.edu-logo-base {
+  color: var(--ink-primary);
+}
+
+.edu-logo-os {
+  padding-right: 0.04em;
+  background-image: linear-gradient(
+    168deg,
+    color-mix(in srgb, var(--brand-primary) 58%, #7ec0ff) 4%,
+    var(--brand-primary) 52%,
+    color-mix(in srgb, var(--brand-primary) 76%, #0b1e3d) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-appearance="dark"] .edu-logo-os {
+  background-image: linear-gradient(
+    168deg,
+    color-mix(in srgb, var(--brand-primary) 16%, #ffffff) 6%,
+    color-mix(in srgb, var(--brand-primary) 52%, #b8d8ff) 48%,
+    color-mix(in srgb, var(--brand-primary) 92%, #4d90ff) 96%
+  );
+}
+
 .font-mono-code {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }

@@ -23,6 +23,7 @@ import {
   type AppearanceMode,
 } from "@education-os/ui";
 import { useAppUi } from "@/components/providers";
+import { EducationOSLogo } from "@/components/education-os-logo";
 import { PasswordField } from "@/components/password-strength";
 
 interface SignInForm {
@@ -122,12 +123,9 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col justify-between px-4 py-5 md:px-8 md:py-7">
       {/* Minimal Apple Top Bar */}
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="brand-bg flex h-9 w-9 items-center justify-center rounded-2xl text-sm font-bold">
-            E
-          </div>
-          <span className="font-display ink-primary text-sm font-bold">{t(locale, "app.name")}</span>
-        </div>
+        <Link href="/login" className="inline-flex items-center py-1">
+          <EducationOSLogo size="lg" />
+        </Link>
 
         <div className="flex items-center gap-2">
           <button

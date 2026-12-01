@@ -27,6 +27,7 @@ import {
   type AppearanceMode,
 } from "@education-os/ui";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
+import { EducationOSLogo } from "@/components/education-os-logo";
 import { useAppUi } from "@/components/providers";
 
 type IconsaxComponent = React.ComponentType<{
@@ -210,17 +211,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Primary sidebar navigation"
         className="apple-glass hidden border-r md:sticky md:top-0 md:flex md:h-screen md:w-[272px] md:shrink-0 md:flex-col md:px-4 md:pt-5 md:pb-16"
       >
-        <div className="flex items-center gap-3 px-2 pb-6">
-          <div className="brand-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-base font-bold">
-            E
-          </div>
-          <div className="min-w-0">
-            <div className="font-display ink-primary truncate text-[15px] font-semibold">
-              {t(locale, "app.name")}
-            </div>
-            <div className="ink-secondary truncate text-xs">
-              {me.activeInstitution?.name ?? t(locale, "app.tagline")}
-            </div>
+        <div className="px-2 pb-6">
+          <Link href="/" className="inline-flex items-center">
+            <EducationOSLogo size="md" />
+          </Link>
+          <div className="ink-secondary mt-1.5 truncate text-xs">
+            {me.activeInstitution?.name ?? t(locale, "app.tagline")}
           </div>
         </div>
 
@@ -301,12 +297,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Ultra-Clean Minimal Apple Top Bar */}
         <header className="apple-glass sticky top-0 z-30 border-b">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:px-7">
-            {/* Left: Logo + Online status ONLY (mobile), Institution name on desktop */}
+            {/* Left: Apple EducationOS Logo + Online status ONLY (mobile), Institution name on desktop */}
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="brand-bg inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold md:hidden">
-                E
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium ink-secondary">
+              <Link href="/" className="inline-flex shrink-0 items-center md:hidden">
+                <EducationOSLogo size="sm" />
+              </Link>
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium ink-secondary sm:text-xs">
                 <span
                   className={`h-2 w-2 rounded-full ${
                     isOnline
