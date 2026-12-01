@@ -84,8 +84,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setAppearance,
     applyBrandColor,
     isOnline,
-    canInstallPwa,
-    triggerInstallPwa,
   } = useAppUi();
   const { data: me, isLoading, error } = useAuthMe();
   const [switching, setSwitching] = React.useState(false);
@@ -208,6 +206,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="border-hairline mt-4 space-y-3 border-t pt-4">
+          {me.memberships.length > 1 && (
+            <select
+              aria-label={t(locale, "dashboard.switchInstitution")}
+              disabled={switching}
+              value={me.activeInstitution?.id ?? ""}
+              onChange={(e) => handleSwitchInstitution(e.target.value)}
+              className="apple-input touch-target w-full rounded-2xl px-3 text-xs font-medium"
+            >
+              {me.memberships.map((m) => (
+                <option key={m.membershipId} value={m.institutionId}>
+                  {m.institutionName}
+                </option>
+              ))}
+            </select>
+          )}
           <div className="surface-elevated flex items-center gap-3 rounded-2xl p-2.5">
             <div className="brand-tint flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
               {initials}
@@ -241,84 +254,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Frosted Apple Top Context Bar */}
+        {/* Ultra-Clean Minimal Apple Top Bar */}
         <header className="apple-glass sticky top-0 z-30 border-b">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:px-7">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2.5">
-                <span className="brand-bg inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold md:hidden">
-                  E
-                </span>
-                <span className="font-display ink-primary truncate text-[15px] font-semibold">
-                  {me.activeInstitution?.name ?? t(locale, "app.name")}
-                </span>
-                {me.user.isDemoAccount && (
-                  <span className="apple-pill-demo hidden rounded-full px-2.5 py-0.5 text-[11px] font-semibold sm:inline-flex">
-                    {t(locale, "app.demoBadge")}
-                  </span>
-                )}
-              </div>
-              <div className="ink-secondary mt-0.5 flex items-center gap-2 text-xs">
-                <span>{me.activeRole ? ROLE_LABELS[me.activeRole][locale] : ""}</span>
-                <span>•</span>
-                <span className="font-mono-code text-[11px]">
-                  {me.activeInstitution?.currency ?? "LKR"}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      isOnline
-                        ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"
-                        : "bg-amber-500"
-                    }`}
-                  />
-                  {isOnline ? t(locale, "app.onlineStatus") : "Offline"}
-                </span>
-              </div>
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:px-7">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="brand-bg inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold md:hidden">
+                E
+              </span>
+              <span className="font-display ink-primary truncate text-[15px] font-semibold">
+                {me.activeInstitution?.name ?? t(locale, "app.name")}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              {me.memberships.length > 1 && (
-                <select
-                  aria-label={t(locale, "dashboard.switchInstitution")}
-                  disabled={switching}
-                  value={me.activeInstitution?.id ?? ""}
-                  onChange={(e) => handleSwitchInstitution(e.target.value)}
-                  className="apple-input touch-target max-w-[145px] rounded-full px-3 text-xs font-medium"
-                >
-                  {me.memberships.map((m) => (
-                    <option key={m.membershipId} value={m.institutionId}>
-                      {m.institutionName}
-                    </option>
-                  ))}
-                </select>
-              )}
-
-              {/* Quick Appearance Switcher (Tinted / Light / Space Dark) */}
+            <div className="flex shrink-0 items-center gap-2">
+              {/* Theme Appearance Icon Button */}
               <button
                 type="button"
                 onClick={cycleAppearance}
                 aria-label={`Switch theme appearance (current: ${appearance})`}
-                title={`Appearance: ${appearance}`}
-                className="apple-input touch-target inline-flex items-center justify-center rounded-full px-3 text-xs font-medium"
+                title={`Theme: ${appearance}`}
+                className="apple-input flex h-10 w-10 items-center justify-center rounded-full transition active:scale-95"
               >
                 {appearance === "dark" ? (
-                  <Moon size={18} color="currentColor" variant="Bulk" />
+                  <Moon size={19} color="currentColor" variant="Bulk" />
                 ) : appearance === "light" ? (
-                  <Sun1 size={18} color="currentColor" variant="Bulk" />
+                  <Sun1 size={19} color="currentColor" variant="Bulk" />
                 ) : (
-                  <MagicStar size={18} color="currentColor" variant="Bulk" />
+                  <MagicStar size={19} color="currentColor" variant="Bulk" />
                 )}
               </button>
 
-              {/* Language Pill */}
-              <div className="apple-input touch-target inline-flex items-center gap-1.5 rounded-full px-2.5">
-                <Global size={16} color="currentColor" variant="Linear" className="ink-secondary shrink-0" />
+              {/* Language Icon-Only Button (native select overlaid cleanly) */}
+              <div
+                title={`Language: ${LOCALE_LABELS[locale]}`}
+                className="apple-input relative flex h-10 w-10 items-center justify-center rounded-full transition active:scale-95"
+              >
+                <Global size={19} color="currentColor" variant="Bulk" className="pointer-events-none" />
                 <select
                   aria-label="Language"
                   value={locale}
                   onChange={(e) => setLocale(e.target.value as Locale)}
-                  className="ink-primary bg-transparent pr-1 text-xs font-semibold outline-none"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 >
                   {(["en", "ta", "si"] as Locale[]).map((code) => (
                     <option key={code} value={code}>
@@ -327,16 +303,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ))}
                 </select>
               </div>
-
-              {canInstallPwa && (
-                <button
-                  type="button"
-                  onClick={() => void triggerInstallPwa()}
-                  className="brand-bg touch-target hidden rounded-full px-4 text-xs font-semibold sm:inline-flex sm:items-center"
-                >
-                  {t(locale, "app.installPwa")}
-                </button>
-              )}
             </div>
           </div>
         </header>

@@ -34,6 +34,21 @@ function SettingsContent() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
+  const [switchingInst, setSwitchingInst] = React.useState(false);
+
+  async function handleSwitchInstitution(institutionId: string) {
+    setSwitchingInst(true);
+    try {
+      await apiFetch("/api/v1/auth/switch-institution", {
+        method: "POST",
+        body: JSON.stringify({ institutionId }),
+      });
+      await queryClient.invalidateQueries();
+    } finally {
+      setSwitchingInst(false);
+    }
+  }
+
   const canManage = me?.permissions.includes("institution:manage") ?? false;
   const [name, setName] = React.useState(me?.activeInstitution?.name ?? "");
   const [institutionType, setInstitutionType] = React.useState<InstitutionType>(
@@ -112,6 +127,30 @@ function SettingsContent() {
           sessions.
         </p>
       </div>
+
+      {me && me.memberships.length > 1 && (
+        <section className="apple-card flex flex-wrap items-center justify-between gap-3 rounded-[26px] p-5">
+          <div>
+            <h2 className="font-display ink-primary text-[15px] font-semibold">
+              {t(locale, "dashboard.switchInstitution")}
+            </h2>
+            <p className="ink-secondary text-xs">Switch active tenant workspace</p>
+          </div>
+          <select
+            aria-label={t(locale, "dashboard.switchInstitution")}
+            disabled={switchingInst}
+            value={me.activeInstitution?.id ?? ""}
+            onChange={(e) => void handleSwitchInstitution(e.target.value)}
+            className="apple-input touch-target rounded-2xl px-3.5 text-xs font-semibold"
+          >
+            {me.memberships.map((m) => (
+              <option key={m.membershipId} value={m.institutionId}>
+                {m.institutionName}
+              </option>
+            ))}
+          </select>
+        </section>
+      )}
 
       {/* Appearance & Surface Studio (Client-side Instant Switcher) */}
       <section className="apple-card rounded-[26px] p-5">

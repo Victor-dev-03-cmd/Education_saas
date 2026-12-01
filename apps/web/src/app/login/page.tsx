@@ -98,24 +98,28 @@ export default function LoginPage() {
             type="button"
             onClick={cycleAppearance}
             aria-label="Toggle appearance"
-            className="apple-input touch-target inline-flex items-center justify-center rounded-full px-3"
+            title={`Theme: ${appearance}`}
+            className="apple-input flex h-10 w-10 items-center justify-center rounded-full transition active:scale-95"
           >
             {appearance === "dark" ? (
-              <Moon size={18} color="currentColor" variant="Bulk" />
+              <Moon size={19} color="currentColor" variant="Bulk" />
             ) : appearance === "light" ? (
-              <Sun1 size={18} color="currentColor" variant="Bulk" />
+              <Sun1 size={19} color="currentColor" variant="Bulk" />
             ) : (
-              <MagicStar size={18} color="currentColor" variant="Bulk" />
+              <MagicStar size={19} color="currentColor" variant="Bulk" />
             )}
           </button>
 
-          <div className="apple-input touch-target inline-flex items-center gap-1.5 rounded-full px-3">
-            <Global size={16} color="currentColor" variant="Linear" className="ink-secondary" />
+          <div
+            title={`Language: ${LOCALE_LABELS[locale]}`}
+            className="apple-input relative flex h-10 w-10 items-center justify-center rounded-full transition active:scale-95"
+          >
+            <Global size={19} color="currentColor" variant="Bulk" className="pointer-events-none" />
             <select
               aria-label="Language"
               value={locale}
               onChange={(e) => setLocale(e.target.value as Locale)}
-              className="ink-primary bg-transparent text-xs font-semibold outline-none"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             >
               {(["en", "ta", "si"] as Locale[]).map((code) => (
                 <option key={code} value={code}>
