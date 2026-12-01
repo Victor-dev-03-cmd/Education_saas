@@ -6,6 +6,8 @@ export {
   CalendarTick,
   Category,
   ColorSwatch,
+  Eye,
+  EyeSlash,
   Global,
   Home2,
   Location,

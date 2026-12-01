@@ -23,6 +23,7 @@ import {
   type AppearanceMode,
 } from "@education-os/ui";
 import { useAppUi } from "@/components/providers";
+import { PasswordField } from "@/components/password-strength";
 
 interface SignInForm {
   email: string;
@@ -50,6 +51,9 @@ export default function LoginPage() {
     defaultValues: { studentId: "", password: "" },
   });
 
+  const emailPasswordValue = emailForm.watch("password");
+  const studentPasswordValue = studentForm.watch("password");
+
   async function onEmailSubmit(values: SignInForm) {
     setServerError(null);
     try {
@@ -63,11 +67,15 @@ export default function LoginPage() {
         }),
       });
       if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as {
+          error?: { message?: string };
+          message?: string;
+        } | null;
         if (res.status >= 500) {
           setServerError(
-            "Server error (HTTP " +
-              res.status +
-              "). Verify DATABASE_URL and AUTH_SECRET in Vercel Environment Variables.",
+            errBody?.error?.message ??
+              errBody?.message ??
+              `Server error (HTTP ${res.status}). Verify DATABASE_URL (Supabase Transaction Pooler port 6543) and AUTH_SECRET in Vercel Environment Variables.`,
           );
         } else {
           setServerError(t(locale, "auth.invalidCredentials"));
@@ -269,12 +277,11 @@ export default function LoginPage() {
                   <label htmlFor="password" className="ink-primary block text-xs font-semibold">
                     {t(locale, "auth.password")}
                   </label>
-                  <input
+                  <PasswordField
                     id="password"
-                    type="password"
                     autoComplete="current-password"
+                    watchedValue={emailPasswordValue}
                     {...emailForm.register("password")}
-                    className="apple-input touch-target mt-1.5 w-full rounded-2xl px-4 text-sm"
                     placeholder="••••••••••••"
                   />
                   {emailForm.formState.errors.password && (
@@ -331,11 +338,12 @@ export default function LoginPage() {
                   <label htmlFor="studentPassword" className="ink-primary block text-xs font-semibold">
                     Password
                   </label>
-                  <input
+                  <PasswordField
                     id="studentPassword"
-                    type="password"
+                    autoComplete="current-password"
+                    watchedValue={studentPasswordValue}
+                    compactStrength
                     {...studentForm.register("password")}
-                    className="apple-input touch-target mt-1.5 w-full rounded-2xl px-4 text-sm"
                     placeholder="••••••••"
                   />
                   {studentForm.formState.errors.password && (

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { getEnv } from "@education-os/config";
+import { classifyDatabaseError, normalizeDatabaseUrl } from "@education-os/database";
 import {
   createBranchSchema,
   createInstitutionSchema,
@@ -25,6 +26,36 @@ describe("Config & Contracts", () => {
         INTERNAL_API_SECRET: "prod-secret-internal-api-key-minimum-32-chars",
       }),
     ).toThrow(/default development value/);
+  });
+
+  test("normalizes Vercel env vars, blank strings, and Supabase DATABASE_URL passwords with @ and _", () => {
+    const env = getEnv({
+      NODE_ENV: "production",
+      DATABASE_URL: '"postgresql://postgres.ref:MyPass@123_!@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres"',
+      AUTH_SECRET: "a-very-secure-production-secret-minimum-32-chars",
+      INTERNAL_API_SECRET: "",
+      APP_URL: "",
+      VERCEL_PROJECT_PRODUCTION_URL: "education-saas.vercel.app",
+    });
+    expect(env.APP_URL).toBe("https://education-saas.vercel.app");
+    expect(env.API_URL).toBe("https://education-saas.vercel.app");
+    expect(env.INTERNAL_API_SECRET).toBe("a-very-secure-production-secret-minimum-32-chars");
+
+    const normalized = normalizeDatabaseUrl(env.DATABASE_URL);
+    expect(normalized).toBe(
+      "postgresql://postgres.ref:MyPass%40123_!@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres",
+    );
+    expect(new URL(normalized).hostname).toBe("aws-0-ap-northeast-1.pooler.supabase.com");
+
+    // Idempotent when already percent-encoded
+    expect(normalizeDatabaseUrl(normalized)).toBe(normalized);
+
+    expect(classifyDatabaseError(new Error("getaddrinfo ENOTFOUND db.xyz.supabase.co")).code).toBe(
+      "DB_HOST_UNREACHABLE",
+    );
+    expect(classifyDatabaseError(new Error("password authentication failed for user postgres")).code).toBe(
+      "DB_AUTH_FAILED",
+    );
   });
 
   test("validates institution and branch schemas strictly", () => {

@@ -16,18 +16,20 @@ import {
 export function getAllowedOrigins(): string[] {
   const env = getEnv();
   const origins = new Set<string>([
-    env.APP_URL,
-    env.API_URL,
+    env.APP_URL.replace(/\/+$/, ""),
+    env.API_URL.replace(/\/+$/, ""),
     "http://localhost:3100",
     "http://localhost:4100",
     "http://127.0.0.1:3100",
     "http://127.0.0.1:4100",
   ]);
   if (process.env.VERCEL_URL) {
-    origins.add(`https://${process.env.VERCEL_URL}`);
+    origins.add(`https://${process.env.VERCEL_URL.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`);
   }
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    origins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+    origins.add(
+      `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`,
+    );
   }
   return [...origins];
 }
@@ -36,17 +38,27 @@ export function createAuth(db: Database = getDb()) {
   const env = getEnv();
   const isProd = env.NODE_ENV === "production";
   const resolvedBaseUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`
     : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : env.APP_URL;
+      ? `https://${process.env.VERCEL_URL.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`
+      : env.APP_URL.replace(/\/+$/, "");
 
   return betterAuth({
     appName: env.APP_NAME,
     secret: env.AUTH_SECRET,
     baseURL: resolvedBaseUrl,
     basePath: "/api/auth",
-    trustedOrigins: getAllowedOrigins(),
+    trustedOrigins: (request) => {
+      const allowed = new Set(getAllowedOrigins());
+      if (request) {
+        const forwardedHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+        const proto = request.headers.get("x-forwarded-proto") ?? (isProd ? "https" : "http");
+        if (forwardedHost) {
+          allowed.add(`${proto}://${forwardedHost}`);
+        }
+      }
+      return [...allowed];
+    },
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: {

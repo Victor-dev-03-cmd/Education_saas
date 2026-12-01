@@ -29,6 +29,7 @@ import {
   type AppearanceMode,
 } from "@education-os/ui";
 import { useAppUi } from "@/components/providers";
+import { PasswordField } from "@/components/password-strength";
 
 type SignupTab = "education_centre" | "teacher" | "parent_guardian" | "student";
 
@@ -83,6 +84,10 @@ export default function RegisterPage() {
     resolver: zodResolver(studentIdSignInSchema),
     defaultValues: { studentId: "", password: "" },
   });
+
+  const centrePasswordValue = centreForm.watch("password");
+  const rolePasswordValue = roleForm.watch("password");
+  const studentPasswordValue = studentForm.watch("password");
 
   React.useEffect(() => {
     if (selectedRole === "teacher" || selectedRole === "parent_guardian") {
@@ -353,13 +358,13 @@ export default function RegisterPage() {
                     )}
                   </div>
 
-                  <div>
+                  <div className="sm:col-span-2">
                     <label className="ink-primary block text-xs font-semibold">Password</label>
-                    <input
-                      type="password"
+                    <PasswordField
+                      autoComplete="new-password"
+                      watchedValue={centrePasswordValue}
                       {...centreForm.register("password")}
-                      placeholder="Min 8 characters"
-                      className="apple-input touch-target mt-1 w-full rounded-2xl px-3.5 text-sm"
+                      placeholder="Create a secure password (min 8 characters)"
                     />
                     {centreForm.formState.errors.password && (
                       <p className="apple-text-danger mt-1 text-xs">
@@ -406,6 +411,11 @@ export default function RegisterPage() {
                     placeholder="Your full name"
                     className="apple-input touch-target mt-1 w-full rounded-2xl px-3.5 text-sm"
                   />
+                  {roleForm.formState.errors.fullName && (
+                    <p className="apple-text-danger mt-1 text-xs">
+                      {roleForm.formState.errors.fullName.message}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="ink-primary block text-xs font-semibold">Phone</label>
@@ -414,8 +424,13 @@ export default function RegisterPage() {
                     placeholder="+94 77 123 4567"
                     className="apple-input touch-target mt-1 w-full rounded-2xl px-3.5 text-sm"
                   />
+                  {roleForm.formState.errors.phone && (
+                    <p className="apple-text-danger mt-1 text-xs">
+                      {roleForm.formState.errors.phone.message}
+                    </p>
+                  )}
                 </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label className="ink-primary block text-xs font-semibold">Email</label>
                   <input
                     type="email"
@@ -423,15 +438,25 @@ export default function RegisterPage() {
                     placeholder="you@example.com"
                     className="apple-input touch-target mt-1 w-full rounded-2xl px-3.5 text-sm"
                   />
+                  {roleForm.formState.errors.email && (
+                    <p className="apple-text-danger mt-1 text-xs">
+                      {roleForm.formState.errors.email.message}
+                    </p>
+                  )}
                 </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label className="ink-primary block text-xs font-semibold">Password</label>
-                  <input
-                    type="password"
+                  <PasswordField
+                    autoComplete="new-password"
+                    watchedValue={rolePasswordValue}
                     {...roleForm.register("password")}
-                    placeholder="Min 8 characters"
-                    className="apple-input touch-target mt-1 w-full rounded-2xl px-3.5 text-sm"
+                    placeholder="Create a secure password (min 8 characters)"
                   />
+                  {roleForm.formState.errors.password && (
+                    <p className="apple-text-danger mt-1 text-xs">
+                      {roleForm.formState.errors.password.message}
+                    </p>
+                  )}
                 </div>
 
                 {selectedRole === "teacher" ? (
@@ -502,15 +527,26 @@ export default function RegisterPage() {
                     placeholder="e.g. ROY-2026-0001"
                     className="apple-input font-mono-code touch-target mt-1 w-full rounded-2xl px-3.5 text-sm uppercase"
                   />
+                  {studentForm.formState.errors.studentId && (
+                    <p className="apple-text-danger mt-1 text-xs">
+                      {studentForm.formState.errors.studentId.message}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="ink-primary block text-xs font-semibold">Password</label>
-                  <input
-                    type="password"
+                  <PasswordField
+                    autoComplete="current-password"
+                    watchedValue={studentPasswordValue}
+                    compactStrength
                     {...studentForm.register("password")}
                     placeholder="Password from your centre"
-                    className="apple-input touch-target mt-1 w-full rounded-2xl px-3.5 text-sm"
                   />
+                  {studentForm.formState.errors.password && (
+                    <p className="apple-text-danger mt-1 text-xs">
+                      {studentForm.formState.errors.password.message}
+                    </p>
+                  )}
                 </div>
               </div>
 

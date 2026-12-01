@@ -4,6 +4,7 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { People, ScanBarcode, UserAdd, Verify } from "@education-os/ui";
 import { AppShell, useAuthMe } from "@/components/app-shell";
+import { PasswordField } from "@/components/password-strength";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
 
 interface StudentItem {
@@ -172,14 +173,17 @@ function StudentsContent() {
               onChange={(e) => setGuardianPhone(e.target.value)}
               className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             />
-            <input
-              required
-              type="text"
-              placeholder="Student Login Password"
-              value={studentPassword}
-              onChange={(e) => setStudentPassword(e.target.value)}
-              className="apple-input touch-target rounded-2xl px-3.5 text-sm sm:col-span-2"
-            />
+            <div className="sm:col-span-2">
+              <label className="ink-primary block text-xs font-semibold">
+                Student Login Password
+              </label>
+              <PasswordField
+                required
+                placeholder="Create a secure password (min 8 chars)"
+                value={studentPassword}
+                onChange={(e) => setStudentPassword(e.target.value)}
+              />
+            </div>
           </div>
           {formError && <p className="apple-text-danger text-xs font-medium">{formError}</p>}
           <button

@@ -18,11 +18,13 @@ import {
 } from "@education-os/contracts";
 import {
   checkDatabaseReady,
+  classifyDatabaseError,
   getDb,
   roles,
   users,
   type Database,
 } from "@education-os/database";
+export { classifyDatabaseError };
 import {
   createAuth,
   getAllowedOrigins,
@@ -95,7 +97,8 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
     if (c.req.path.startsWith("/api/")) {
       c.header("Cache-Control", "no-store, private");
       const origin = c.req.header("origin");
-      if (!validateOriginHeader(c.req.method, origin, allowedOrigins)) {
+      const requestHost = c.req.header("x-forwarded-host") ?? c.req.header("host");
+      if (!validateOriginHeader(c.req.method, origin, allowedOrigins, requestHost)) {
         return c.json(
           { error: { code: "INVALID_ORIGIN", message: "Origin header is not allowed" } },
           403,
@@ -121,12 +124,14 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
         err.statusCode as 400 | 401 | 403 | 404 | 409 | 500,
       );
     }
+    const classified = classifyDatabaseError(err);
     logStructured("error", "unhandled_api_error", {
       path: c.req.path,
+      code: classified.code,
       message: err instanceof Error ? err.message : String(err),
     });
     return c.json(
-      { error: { code: "INTERNAL_ERROR", message: "An unexpected internal error occurred" } },
+      { error: { code: classified.code, message: classified.message } },
       500,
     );
   });
@@ -147,10 +152,18 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
   app.get("/ready", async (c) => {
     const dbCheck = await checkDatabaseReady(db);
     if (!dbCheck.ok) {
+      const classified = classifyDatabaseError(new Error(dbCheck.error ?? "Database check failed"));
       return c.json(
         {
           status: "degraded",
-          checks: { database: dbCheck },
+          checks: {
+            database: {
+              ok: false,
+              latencyMs: dbCheck.latencyMs,
+              code: classified.code,
+              hint: classified.message,
+            },
+          },
         },
         503,
       );
@@ -197,7 +210,7 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
     return c.html(html);
   });
 
-  // 4. Better Auth Handler (with rate limiting on POST)
+  // 4. Better Auth Handler (with rate limiting on POST + safe 500 diagnostics)
   app.on(["POST", "GET"], "/api/auth/*", async (c) => {
     if (c.req.method === "POST") {
       const ip = c.req.header("x-forwarded-for") ?? "local";
@@ -211,6 +224,16 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
       }
     }
     const response = await auth.handler(c.req.raw);
+    if (response.status >= 500) {
+      const dbCheck = await checkDatabaseReady(db);
+      if (!dbCheck.ok) {
+        const classified = classifyDatabaseError(new Error(dbCheck.error ?? "Database unreachable"));
+        return c.json(
+          { error: { code: classified.code, message: classified.message } },
+          500,
+        );
+      }
+    }
     return response;
   });
 

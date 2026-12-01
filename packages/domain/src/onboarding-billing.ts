@@ -458,6 +458,10 @@ export async function publicRegisterInstitutionWithOwner(
     return { user: user!, institution: inst, branch: branch!, subscription: subscription! };
   });
 
+  if (isSuperEmail) {
+    await syncPermanentSuperAdmin(db, created.user.id);
+  }
+
   return created;
 }
 

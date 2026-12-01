@@ -188,13 +188,24 @@ export function validateOriginHeader(
   method: string,
   originHeader: string | null | undefined,
   allowedOrigins: string[],
+  requestHost?: string | null,
 ): boolean {
   const safeMethods = new Set(["GET", "HEAD", "OPTIONS"]);
   if (safeMethods.has(method.toUpperCase())) return true;
   if (!originHeader) return true;
   try {
-    const normalized = new URL(originHeader).origin;
-    return allowedOrigins.some((allowed) => new URL(allowed).origin === normalized);
+    const parsedOrigin = new URL(originHeader);
+    const normalized = parsedOrigin.origin;
+    if (requestHost && parsedOrigin.host.toLowerCase() === requestHost.trim().toLowerCase()) {
+      return true;
+    }
+    return allowedOrigins.some((allowed) => {
+      try {
+        return new URL(allowed).origin === normalized;
+      } catch {
+        return false;
+      }
+    });
   } catch {
     return false;
   }

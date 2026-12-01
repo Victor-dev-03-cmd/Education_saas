@@ -67,11 +67,58 @@ export type AppEnv = z.infer<typeof envSchema>;
 
 let cachedEnv: AppEnv | null = null;
 
+function stripWrappingQuotes(value: string): string {
+  const trimmed = value.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+function normalizeUrlInput(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = stripWrappingQuotes(raw).replace(/\/+$/, "");
+  if (!cleaned) return undefined;
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned;
+  }
+  return `https://${cleaned}`;
+}
+
+function preprocessEnvSource(source: Record<string, string | undefined>): Record<string, string | undefined> {
+  const out: Record<string, string | undefined> = {};
+  for (const [key, val] of Object.entries(source)) {
+    if (typeof val !== "string") {
+      out[key] = val;
+      continue;
+    }
+    const cleaned = stripWrappingQuotes(val);
+    // Treat blank strings in Vercel/dotenv as undefined so schema defaults apply cleanly
+    out[key] = cleaned.length > 0 ? cleaned : undefined;
+  }
+
+  const vercelHost = out.VERCEL_PROJECT_PRODUCTION_URL ?? out.VERCEL_URL;
+  const inferredVercelUrl = vercelHost ? normalizeUrlInput(vercelHost) : undefined;
+
+  out.APP_URL = normalizeUrlInput(out.APP_URL) ?? inferredVercelUrl;
+  out.API_URL = normalizeUrlInput(out.API_URL) ?? out.APP_URL ?? inferredVercelUrl;
+
+  if (!out.INTERNAL_API_SECRET && out.AUTH_SECRET && out.AUTH_SECRET.length >= 32) {
+    out.INTERNAL_API_SECRET = out.AUTH_SECRET;
+  }
+
+  return out;
+}
+
 export function getEnv(source: Record<string, string | undefined> = process.env): AppEnv {
   if (source === process.env && cachedEnv) {
     return cachedEnv;
   }
-  const parsed = envSchema.safeParse(source);
+  const normalized = preprocessEnvSource(source);
+  const parsed = envSchema.safeParse(normalized);
   if (!parsed.success) {
     const formatted = parsed.error.issues
       .map((i) => `${i.path.join(".")}: ${i.message}`)

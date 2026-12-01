@@ -1,4 +1,4 @@
-import { createApp } from "@education-os/api";
+import { classifyDatabaseError, createApp } from "@education-os/api";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,5 +12,16 @@ function getApp() {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  return getApp().fetch(request);
+  try {
+    return await getApp().fetch(request);
+  } catch (err) {
+    const classified = classifyDatabaseError(err);
+    return Response.json(
+      {
+        status: "degraded",
+        error: classified,
+      },
+      { status: 503, headers: { "Cache-Control": "no-store, private" } },
+    );
+  }
 }
