@@ -3,12 +3,22 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { t } from "@education-os/i18n";
+import { INSTITUTION_TYPES, type InstitutionType, type Locale } from "@education-os/contracts";
+import { LOCALE_LABELS, t } from "@education-os/i18n";
+import {
+  APPLE_COLOR_PRESETS,
+  ColorSwatch,
+  MagicStar,
+  Moon,
+  ShieldTick,
+  Sun1,
+  TickCircle,
+  type AppearanceMode,
+  type DensityMode,
+} from "@education-os/ui";
 import { AppShell, useAuthMe } from "@/components/app-shell";
 import { useAppUi } from "@/components/providers";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
-
-const COLOR_PRESETS = ["#0F766E", "#1D4ED8", "#7C3AED", "#B45309", "#0F172A", "#BE123C"];
 
 export default function SettingsPage() {
   return (
@@ -19,24 +29,37 @@ export default function SettingsPage() {
 }
 
 function SettingsContent() {
-  const { locale } = useAppUi();
+  const { locale, appearance, setAppearance, density, setDensity, applyBrandColor } = useAppUi();
   const { data: me } = useAuthMe();
   const router = useRouter();
   const queryClient = useQueryClient();
 
   const canManage = me?.permissions.includes("institution:manage") ?? false;
   const [name, setName] = React.useState(me?.activeInstitution?.name ?? "");
+  const [institutionType, setInstitutionType] = React.useState<InstitutionType>(
+    me?.activeInstitution?.institutionType ?? "multi_branch_academy",
+  );
+  const [defaultLocale, setDefaultLocale] = React.useState<Locale>(
+    me?.activeInstitution?.defaultLocale ?? "en",
+  );
   const [primaryColor, setPrimaryColor] = React.useState(
-    me?.activeInstitution?.primaryColor ?? "#0F766E",
+    me?.activeInstitution?.primaryColor ?? "#0071E3",
   );
   const [statusMsg, setStatusMsg] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     if (me?.activeInstitution) {
       setName(me.activeInstitution.name);
+      setInstitutionType(me.activeInstitution.institutionType);
+      setDefaultLocale(me.activeInstitution.defaultLocale);
       setPrimaryColor(me.activeInstitution.primaryColor);
     }
   }, [me?.activeInstitution]);
+
+  function handleSelectColor(hex: string) {
+    setPrimaryColor(hex);
+    applyBrandColor(hex);
+  }
 
   const { data: sessionsData } = useQuery<{
     currentSessionId: string;
@@ -50,7 +73,7 @@ function SettingsContent() {
     mutationFn: () =>
       apiFetch("/api/v1/institutions/current", {
         method: "PATCH",
-        body: JSON.stringify({ name, primaryColor }),
+        body: JSON.stringify({ name, institutionType, defaultLocale, primaryColor }),
       }),
     onSuccess: async () => {
       setStatusMsg(t(locale, "settings.saved"));
@@ -67,82 +90,255 @@ function SettingsContent() {
     router.replace("/login");
   }
 
-  return (
-    <div className="space-y-5">
-      <h1 className="text-lg font-bold text-slate-900">{t(locale, "settings.title")}</h1>
+  const appearanceOptions: Array<{
+    id: AppearanceMode;
+    label: string;
+    desc: string;
+    icon: typeof Sun1;
+  }> = [
+    { id: "tinted", label: "Tinted Glass", desc: "Apple translucent ambient wash", icon: MagicStar },
+    { id: "light", label: "Apple Light", desc: "Pure crisp #F5F5F7 studio", icon: Sun1 },
+    { id: "dark", label: "Space Dark", desc: "OLED black & titanium cards", icon: Moon },
+  ];
 
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display ink-primary text-2xl font-bold">
+          {t(locale, "settings.title")}
+        </h1>
+        <p className="ink-secondary mt-1 text-xs">
+          Customize Apple appearance themes, brand accent colors, typography density, and security
+          sessions.
+        </p>
+      </div>
+
+      {/* Appearance & Surface Studio (Client-side Instant Switcher) */}
+      <section className="apple-card rounded-[26px] p-5">
+        <div className="flex items-center gap-2.5">
+          <span className="brand-tint flex h-9 w-9 items-center justify-center rounded-2xl">
+            <ColorSwatch size={20} color="currentColor" variant="Bulk" />
+          </span>
+          <div>
+            <h2 className="font-display ink-primary text-[15px] font-semibold">
+              Display & Appearance Studio
+            </h2>
+            <p className="ink-secondary text-xs">Applies instantly and saves offline on device</p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {appearanceOptions.map((opt) => {
+            const Icon = opt.icon;
+            const active = appearance === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setAppearance(opt.id)}
+                className={`touch-target flex items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
+                  active
+                    ? "brand-tint border-[var(--brand-primary)]"
+                    : "surface-elevated border-hairline"
+                }`}
+              >
+                <Icon size={22} color="currentColor" variant={active ? "Bulk" : "Linear"} />
+                <div>
+                  <div className="ink-primary text-xs font-semibold">{opt.label}</div>
+                  <div className="ink-secondary text-[11px]">{opt.desc}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl surface-elevated p-3.5">
+          <div>
+            <div className="ink-primary text-xs font-semibold">Interface Density</div>
+            <div className="ink-secondary text-[11px]">
+              Choose comfortable touch spacing or high-density tables
+            </div>
+          </div>
+          <div className="flex gap-1.5">
+            {(["comfortable", "compact"] as DensityMode[]).map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDensity(d)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                  density === d ? "brand-bg" : "ink-secondary hover:bg-black/5"
+                }`}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Institution Branding & Profile (Persisted to PostgreSQL) */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           saveMutation.mutate();
         }}
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+        className="apple-card space-y-5 rounded-[26px] p-5"
       >
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Institution Name</label>
-          <input
-            disabled={!canManage}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="touch-target mt-1 w-full rounded-xl border border-slate-300 px-3 text-sm disabled:bg-slate-100"
-          />
+          <h2 className="font-display ink-primary text-[15px] font-semibold">
+            Institution Identity & Brand Color
+          </h2>
+          <p className="ink-secondary text-xs">
+            Synced across every branch and staff/parent device in this institution
+          </p>
         </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-700">
-            Configurable Primary Brand Color
-          </label>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {COLOR_PRESETS.map((hex) => (
-              <button
-                key={hex}
-                type="button"
-                disabled={!canManage}
-                onClick={() => setPrimaryColor(hex)}
-                aria-label={`Select color ${hex}`}
-                className={`h-9 w-9 rounded-full border-2 ${
-                  primaryColor.toUpperCase() === hex ? "border-slate-900 scale-105" : "border-white"
-                }`}
-                style={{ backgroundColor: hex }}
-              />
-            ))}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="ink-primary block text-xs font-semibold">Institution Name</label>
             <input
-              type="text"
               disabled={!canManage}
-              value={primaryColor}
-              onChange={(e) => setPrimaryColor(e.target.value)}
-              className="touch-target w-28 rounded-xl border border-slate-300 px-2.5 text-xs font-mono"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="apple-input touch-target mt-1.5 w-full rounded-2xl px-3.5 text-sm disabled:opacity-60"
             />
+          </div>
+
+          <div>
+            <label className="ink-primary block text-xs font-semibold">Institution Category</label>
+            <select
+              disabled={!canManage}
+              value={institutionType}
+              onChange={(e) => setInstitutionType(e.target.value as InstitutionType)}
+              className="apple-input touch-target mt-1.5 w-full rounded-2xl px-3.5 text-sm disabled:opacity-60"
+            >
+              {INSTITUTION_TYPES.map((type) => (
+                <option key={type} value={type} className="text-slate-900">
+                  {type.replace(/_/g, " ")}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {statusMsg && <p className="text-xs font-medium text-teal-700">{statusMsg}</p>}
+        <div>
+          <label className="ink-primary block text-xs font-semibold">
+            Default Institution Language
+          </label>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(["en", "ta", "si"] as Locale[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                disabled={!canManage}
+                onClick={() => setDefaultLocale(code)}
+                className={`touch-target rounded-full px-4 text-xs font-semibold transition ${
+                  defaultLocale === code
+                    ? "brand-bg"
+                    : "surface-elevated border-hairline border ink-primary"
+                }`}
+              >
+                {LOCALE_LABELS[code]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="ink-primary block text-xs font-semibold">
+            Curated Apple Accent Palette (Live Preview)
+          </label>
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {APPLE_COLOR_PRESETS.map((preset) => {
+              const selected = primaryColor.toUpperCase() === preset.hex.toUpperCase();
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  disabled={!canManage}
+                  onClick={() => handleSelectColor(preset.hex)}
+                  aria-label={`Select ${preset.name} (${preset.hex})`}
+                  className={`touch-target flex items-center gap-2.5 rounded-2xl border p-2.5 text-left transition ${
+                    selected
+                      ? "border-[var(--brand-primary)] brand-tint"
+                      : "surface-elevated border-hairline"
+                  }`}
+                >
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-xs"
+                    style={{ backgroundColor: preset.hex }}
+                  >
+                    {selected && <TickCircle size={15} color="#ffffff" variant="Bold" />}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="ink-primary truncate text-xs font-semibold">{preset.name}</div>
+                    <div className="font-mono-code ink-muted text-[10px]">{preset.hex}</div>
+                  </div>
+                </button>
+              );
+            })}
+
+            <div className="surface-elevated border-hairline flex items-center gap-2 rounded-2xl border p-2.5">
+              <input
+                type="color"
+                aria-label="Custom accent color picker"
+                disabled={!canManage}
+                value={/^#[0-9a-fA-F]{6}$/.test(primaryColor) ? primaryColor : "#0071E3"}
+                onChange={(e) => handleSelectColor(e.target.value.toUpperCase())}
+                className="h-7 w-7 cursor-pointer rounded-full border-0 bg-transparent"
+              />
+              <input
+                type="text"
+                disabled={!canManage}
+                value={primaryColor}
+                onChange={(e) => handleSelectColor(e.target.value)}
+                className="font-mono-code ink-primary w-20 bg-transparent text-xs outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        {statusMsg && (
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-700">
+            <TickCircle size={15} color="currentColor" variant="Bulk" />
+            <span>{statusMsg}</span>
+          </div>
+        )}
 
         {canManage && (
-          <button
-            type="submit"
-            disabled={saveMutation.isPending}
-            className="brand-bg touch-target rounded-xl px-4 py-2 text-xs font-semibold"
-          >
-            {t(locale, "settings.save")}
-          </button>
+          <div>
+            <button
+              type="submit"
+              disabled={saveMutation.isPending}
+              className="brand-bg touch-target rounded-full px-6 py-2.5 text-xs font-semibold transition active:scale-95"
+            >
+              {t(locale, "settings.save")}
+            </button>
+          </div>
         )}
       </form>
 
       {/* Active Sessions & Revocation */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">{t(locale, "auth.sessionsTitle")}</h2>
-            <p className="text-xs text-slate-500">
-              Active sessions: {sessionsData?.sessions.length ?? 0} • MFA:{" "}
-              {me?.user.twoFactorEnabled ? "Enabled" : "Optional (ready)"}
-            </p>
+      <section className="apple-card rounded-[26px] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="brand-tint flex h-10 w-10 items-center justify-center rounded-2xl">
+              <ShieldTick size={20} color="currentColor" variant="Bulk" />
+            </span>
+            <div>
+              <h2 className="font-display ink-primary text-[15px] font-semibold">
+                {t(locale, "auth.sessionsTitle")}
+              </h2>
+              <p className="ink-secondary text-xs">
+                Active sessions: {sessionsData?.sessions.length ?? 0} • MFA:{" "}
+                {me?.user.twoFactorEnabled ? "Enabled" : "Optional (ready)"}
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => void handleRevokeAll()}
-            className="touch-target rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+            className="touch-target rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-500/20"
           >
             {t(locale, "auth.revokeAllSessions")}
           </button>

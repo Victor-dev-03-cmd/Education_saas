@@ -14,6 +14,7 @@
     "@education-os/ui": "workspace:*",
     "@hookform/resolvers": "^5.0.1",
     "@tanstack/react-query": "^5.76.1",
+    "iconsax-reactjs": "^0.0.8",
     "next": "^15.3.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

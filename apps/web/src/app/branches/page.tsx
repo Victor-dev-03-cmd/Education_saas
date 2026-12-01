@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { t } from "@education-os/i18n";
+import { Building } from "@education-os/ui";
 import { AppShell, useAuthMe } from "@/components/app-shell";
 import { useAppUi } from "@/components/providers";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
@@ -64,19 +65,21 @@ function BranchesContent() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">{t(locale, "branches.title")}</h1>
-          <p className="text-xs text-slate-500">
-            Tenant-scoped branches ({data?.pagination.total ?? 0})
+          <h1 className="font-display ink-primary text-2xl font-bold">
+            {t(locale, "branches.title")}
+          </h1>
+          <p className="ink-secondary text-xs">
+            Tenant-scoped campuses & tuition centres ({data?.pagination.total ?? 0})
           </p>
         </div>
         {canManage && (
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="brand-bg touch-target rounded-xl px-4 py-2 text-xs font-semibold shadow-xs"
+            className="brand-bg touch-target rounded-full px-5 py-2 text-xs font-semibold transition active:scale-95"
           >
             {showForm ? t(locale, "common.cancel") : t(locale, "branches.create")}
           </button>
@@ -89,7 +92,7 @@ function BranchesContent() {
             e.preventDefault();
             createMutation.mutate();
           }}
-          className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+          className="apple-card space-y-3 rounded-[26px] p-5"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
@@ -97,28 +100,28 @@ function BranchesContent() {
               placeholder="Branch Name (e.g. Galle Campus)"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="touch-target rounded-xl border border-slate-300 px-3 text-sm"
+              className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             />
             <input
               required
               placeholder="Code (e.g. GAL01)"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              className="touch-target rounded-xl border border-slate-300 px-3 text-sm"
+              className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             />
             <input
               required
               placeholder="City (e.g. Galle)"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="touch-target rounded-xl border border-slate-300 px-3 text-sm"
+              className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             />
           </div>
-          {formError && <p className="text-xs font-medium text-rose-700">{formError}</p>}
+          {formError && <p className="text-xs font-medium text-rose-600">{formError}</p>}
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="brand-bg touch-target rounded-xl px-4 py-2 text-xs font-semibold"
+            className="brand-bg touch-target rounded-full px-5 py-2 text-xs font-semibold"
           >
             {t(locale, "common.create")}
           </button>
@@ -126,27 +129,37 @@ function BranchesContent() {
       )}
 
       {isLoading ? (
-        <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {[1, 2].map((i) => (
-            <div key={i} className="h-20 animate-pulse rounded-2xl bg-slate-200" />
+            <div key={i} className="apple-card h-28 animate-pulse rounded-[26px]" />
           ))}
         </div>
       ) : (data?.items.length ?? 0) === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+        <div className="apple-card ink-secondary rounded-[26px] p-8 text-center text-sm">
           {t(locale, "branches.empty")}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {data?.items.map((b) => (
-            <div key={b.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900">{b.name}</h2>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+            <div
+              key={b.id}
+              className="apple-card apple-card-interactive rounded-[26px] p-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="brand-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl">
+                    <Building size={20} color="currentColor" variant="Bulk" />
+                  </span>
+                  <div>
+                    <h2 className="font-display ink-primary text-sm font-bold">{b.name}</h2>
+                    <p className="ink-secondary text-xs">{b.city}</p>
+                  </div>
+                </div>
+                <span className="font-mono-code brand-tint rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
                   {b.code}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-600">{b.city}</p>
-              {b.address && <p className="mt-1 text-xs text-slate-500">{b.address}</p>}
+              {b.address && <p className="ink-muted mt-3 text-xs">{b.address}</p>}
             </div>
           ))}
         </div>

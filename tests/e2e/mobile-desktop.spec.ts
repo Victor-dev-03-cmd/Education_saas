@@ -106,7 +106,15 @@ test.describe("Mobile & Desktop Acceptance Tests (EDU-00 / EDU-01 / EDU-02)", ()
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("complementary", { name: /Primary sidebar navigation/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Anushka Perera/i })).toBeVisible();
     await page.screenshot({ path: join(SCREENSHOT_DIR, "desktop-owner-dashboard.png"), fullPage: true });
+
+    // Verify Theme & Appearance Studio (/settings) with Apple Blue + Space Dark toggle
+    await page.getByRole("link", { name: "Settings" }).click();
+    await expect(page.getByText(/Display & Appearance Studio/i)).toBeVisible();
+    await page.getByRole("button", { name: /Select Apple Blue/i }).click();
+    await page.getByRole("button", { name: /Space Dark/i }).click();
+    await page.screenshot({ path: join(SCREENSHOT_DIR, "desktop-theme-studio-dark.png"), fullPage: true });
 
     await context.close();
   });

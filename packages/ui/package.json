@@ -5,6 +5,9 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "dependencies": {
+    "iconsax-reactjs": "^0.0.8"
+  },
   "peerDependencies": {
     "react": "^19.0.0"
   },

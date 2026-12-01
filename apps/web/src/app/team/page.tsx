@@ -4,6 +4,7 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ROLE_CODES, type RoleCode } from "@education-os/contracts";
 import { ROLE_LABELS, t } from "@education-os/i18n";
+import { People, UserAdd } from "@education-os/ui";
 import { AppShell, useAuthMe } from "@/components/app-shell";
 import { useAppUi } from "@/components/providers";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
@@ -60,8 +61,11 @@ function TeamContent() {
   });
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-lg font-bold text-slate-900">{t(locale, "team.title")}</h1>
+    <div className="space-y-5">
+      <div>
+        <h1 className="font-display ink-primary text-2xl font-bold">{t(locale, "team.title")}</h1>
+        <p className="ink-secondary text-xs">Role-based access across your institution</p>
+      </div>
 
       {canManage && (
         <form
@@ -69,18 +73,21 @@ function TeamContent() {
             e.preventDefault();
             assignMutation.mutate();
           }}
-          className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+          className="apple-card space-y-3 rounded-[26px] p-5"
         >
-          <h2 className="text-xs font-bold tracking-wide text-slate-700 uppercase">
-            {t(locale, "team.invite")}
-          </h2>
+          <div className="flex items-center gap-2">
+            <UserAdd size={18} color="currentColor" variant="Bulk" className="brand-text" />
+            <h2 className="ink-primary text-xs font-bold tracking-wide uppercase">
+              {t(locale, "team.invite")}
+            </h2>
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
               required
               placeholder="Full Name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="touch-target rounded-xl border border-slate-300 px-3 text-sm"
+              className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             />
             <input
               required
@@ -88,25 +95,25 @@ function TeamContent() {
               placeholder="member@institution.lk"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="touch-target rounded-xl border border-slate-300 px-3 text-sm"
+              className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             />
             <select
               value={roleCode}
               onChange={(e) => setRoleCode(e.target.value as RoleCode)}
-              className="touch-target rounded-xl border border-slate-300 bg-white px-3 text-sm"
+              className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             >
               {ROLE_CODES.filter((r) => r !== "platform_super_admin").map((code) => (
-                <option key={code} value={code}>
+                <option key={code} value={code} className="text-slate-900">
                   {ROLE_LABELS[code][locale]}
                 </option>
               ))}
             </select>
           </div>
-          {errorMsg && <p className="text-xs font-medium text-rose-700">{errorMsg}</p>}
+          {errorMsg && <p className="text-xs font-medium text-rose-600">{errorMsg}</p>}
           <button
             type="submit"
             disabled={assignMutation.isPending}
-            className="brand-bg touch-target rounded-xl px-4 py-2 text-xs font-semibold"
+            className="brand-bg touch-target rounded-full px-5 py-2 text-xs font-semibold"
           >
             {t(locale, "team.invite")}
           </button>
@@ -114,17 +121,22 @@ function TeamContent() {
       )}
 
       {isLoading ? (
-        <div className="h-36 animate-pulse rounded-2xl bg-slate-200" />
+        <div className="apple-card h-44 animate-pulse rounded-[26px]" />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <ul className="divide-y divide-slate-100">
+        <div className="apple-card overflow-hidden rounded-[26px]">
+          <ul className="divide-hairline divide-y">
             {(data?.items ?? []).map((m) => (
               <li key={m.membershipId} className="flex items-center justify-between gap-3 p-4">
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-slate-900">{m.userName}</div>
-                  <div className="truncate text-xs text-slate-500">{m.userEmail}</div>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="brand-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl">
+                    <People size={19} color="currentColor" variant="Bulk" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="ink-primary truncate text-sm font-semibold">{m.userName}</div>
+                    <div className="ink-secondary truncate text-xs">{m.userEmail}</div>
+                  </div>
                 </div>
-                <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                <span className="brand-tint shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
                   {ROLE_LABELS[m.roleCode][locale]}
                 </span>
               </li>

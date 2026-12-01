@@ -14,28 +14,28 @@ export function ScheduledModulePage({
 }) {
   return (
     <AppShell>
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center shadow-xs">
-        <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+      <div className="apple-card rounded-[28px] p-7 text-center">
+        <span className="font-mono-code brand-tint inline-block rounded-full px-3.5 py-1 text-xs font-bold">
           Scheduled Roadmap Milestone • {phase}
         </span>
-        <h1 className="mt-3 text-lg font-bold text-slate-900">{title}</h1>
-        <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">{summary}</p>
-        <p className="mt-2 text-xs text-slate-500">
-          Database tables and tenant RLS policies for this module are already provisioned in
-          PostgreSQL; interactive workflows activate in {phase}.
+        <h1 className="font-display ink-primary mt-4 text-xl font-bold">{title}</h1>
+        <p className="ink-secondary mx-auto mt-2 max-w-md text-sm">{summary}</p>
+        <p className="ink-muted mt-2 text-xs">
+          PostgreSQL tables and Row-Level Security policies for this module are already provisioned;
+          interactive workflows activate in {phase}.
         </p>
-        <div className="mt-5 flex justify-center gap-2">
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <Link
             href="/"
-            className="brand-bg touch-target inline-flex items-center rounded-xl px-4 py-2 text-xs font-semibold"
+            className="brand-bg touch-target inline-flex items-center rounded-full px-5 py-2 text-xs font-semibold"
           >
             Back to Dashboard
           </Link>
           <Link
-            href="/branches"
-            className="touch-target inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800"
+            href="/settings"
+            className="apple-input touch-target inline-flex items-center rounded-full px-5 py-2 text-xs font-semibold"
           >
-            Open Branches (Live)
+            Open Theme Studio
           </Link>
         </div>
       </div>
