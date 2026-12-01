@@ -103,13 +103,13 @@ function TeamContent() {
               className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             >
               {ROLE_CODES.filter((r) => r !== "platform_super_admin").map((code) => (
-                <option key={code} value={code} className="text-slate-900">
+                <option key={code} value={code}>
                   {ROLE_LABELS[code][locale]}
                 </option>
               ))}
             </select>
           </div>
-          {errorMsg && <p className="text-xs font-medium text-rose-600">{errorMsg}</p>}
+          {errorMsg && <p className="apple-text-danger text-xs font-medium">{errorMsg}</p>}
           <button
             type="submit"
             disabled={assignMutation.isPending}

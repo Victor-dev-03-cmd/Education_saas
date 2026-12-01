@@ -130,7 +130,7 @@ function DashboardContent() {
 
   if (error || !data) {
     return (
-      <div className="apple-card rounded-3xl border-rose-300/60 p-6 text-sm text-rose-700">
+      <div className="apple-card apple-text-danger rounded-3xl p-6 text-sm">
         <p className="font-semibold">Unable to load dashboard right now.</p>
         <button
           type="button"
@@ -434,7 +434,7 @@ function DashboardContent() {
 
           <div className="surface-elevated flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs">
             <span className="ink-secondary font-medium">PWA Offline Shell</span>
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+            <span className="apple-text-emerald inline-flex items-center gap-1 font-semibold">
               <Verify size={14} color="currentColor" variant="Bulk" />
               Ready
             </span>
@@ -466,13 +466,13 @@ function DashboardContent() {
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                      act.available ? "brand-tint" : "bg-black/5 ink-secondary"
+                      act.available ? "brand-tint" : "surface-chip ink-secondary"
                     }`}
                   >
                     <Icon size={18} color="currentColor" variant="Bulk" />
                   </span>
                   {!act.available && act.phaseTag ? (
-                    <span className="rounded-full bg-black/5 px-2 py-0.5 text-[10px] font-semibold ink-secondary">
+                    <span className="surface-chip ink-secondary rounded-full px-2 py-0.5 text-[10px] font-semibold">
                       {act.phaseTag}
                     </span>
                   ) : (

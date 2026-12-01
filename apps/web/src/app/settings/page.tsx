@@ -166,7 +166,7 @@ function SettingsContent() {
                 type="button"
                 onClick={() => setDensity(d)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
-                  density === d ? "brand-bg" : "ink-secondary hover:bg-black/5"
+                  density === d ? "brand-bg" : "ink-secondary surface-hover"
                 }`}
               >
                 {d}
@@ -213,7 +213,7 @@ function SettingsContent() {
               className="apple-input touch-target mt-1.5 w-full rounded-2xl px-3.5 text-sm disabled:opacity-60"
             >
               {INSTITUTION_TYPES.map((type) => (
-                <option key={type} value={type} className="text-slate-900">
+                <option key={type} value={type}>
                   {type.replace(/_/g, " ")}
                 </option>
               ))}
@@ -299,7 +299,7 @@ function SettingsContent() {
         </div>
 
         {statusMsg && (
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-700">
+          <div className="apple-pill-emerald inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold">
             <TickCircle size={15} color="currentColor" variant="Bulk" />
             <span>{statusMsg}</span>
           </div>
@@ -338,7 +338,7 @@ function SettingsContent() {
           <button
             type="button"
             onClick={() => void handleRevokeAll()}
-            className="touch-target rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-500/20"
+            className="apple-notice-danger touch-target rounded-full px-4 py-2 text-xs font-semibold transition hover:opacity-90"
           >
             {t(locale, "auth.revokeAllSessions")}
           </button>

@@ -115,10 +115,10 @@ export default function LoginPage() {
               aria-label="Language"
               value={locale}
               onChange={(e) => setLocale(e.target.value as Locale)}
-              className="bg-transparent text-xs font-semibold outline-none"
+              className="ink-primary bg-transparent text-xs font-semibold outline-none"
             >
               {(["en", "ta", "si"] as Locale[]).map((code) => (
-                <option key={code} value={code} className="text-slate-900">
+                <option key={code} value={code}>
                   {LOCALE_LABELS[code]}
                 </option>
               ))}
@@ -200,7 +200,7 @@ export default function LoginPage() {
                   placeholder="owner@serendib.demo.lk"
                 />
                 {errors.email && (
-                  <p className="mt-1 text-xs font-medium text-rose-600">{errors.email.message}</p>
+                  <p className="apple-text-danger mt-1 text-xs font-medium">{errors.email.message}</p>
                 )}
               </div>
 
@@ -217,7 +217,7 @@ export default function LoginPage() {
                   placeholder="••••••••••••"
                 />
                 {errors.password && (
-                  <p className="mt-1 text-xs font-medium text-rose-600">
+                  <p className="apple-text-danger mt-1 text-xs font-medium">
                     {errors.password.message}
                   </p>
                 )}
@@ -226,7 +226,7 @@ export default function LoginPage() {
               {serverError && (
                 <div
                   role="alert"
-                  className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-700"
+                  className="apple-notice-danger rounded-2xl px-4 py-3 text-xs font-medium"
                 >
                   {serverError}
                 </div>

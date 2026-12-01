@@ -2,14 +2,18 @@
 
 :root,
 html[data-appearance="light"] {
+  color-scheme: light;
   --brand-primary: #0071e3;
   --brand-rgb: 0, 113, 227;
   --brand-primary-ink: #ffffff;
+  --brand-fg: var(--brand-primary);
 
   --surface-canvas: #f5f5f7;
   --surface-canvas-grad: #f5f5f7;
   --surface-card: #ffffff;
   --surface-elevated: #f5f5f7;
+  --surface-chip: rgba(0, 0, 0, 0.055);
+  --surface-hover: rgba(0, 0, 0, 0.045);
   --surface-glass: rgba(255, 255, 255, 0.78);
   --surface-dock: rgba(255, 255, 255, 0.84);
 
@@ -24,6 +28,8 @@ html[data-appearance="light"] {
 }
 
 html[data-appearance="tinted"] {
+  color-scheme: light;
+  --brand-fg: var(--brand-primary);
   --surface-canvas: #f5f5f7;
   --surface-canvas-grad: radial-gradient(
       900px circle at 15% -10%,
@@ -34,6 +40,8 @@ html[data-appearance="tinted"] {
     #f5f5f7;
   --surface-card: rgba(255, 255, 255, 0.9);
   --surface-elevated: rgba(245, 245, 247, 0.85);
+  --surface-chip: rgba(0, 0, 0, 0.055);
+  --surface-hover: rgba(0, 0, 0, 0.045);
   --surface-glass: rgba(255, 255, 255, 0.76);
   --surface-dock: rgba(255, 255, 255, 0.82);
 
@@ -48,26 +56,30 @@ html[data-appearance="tinted"] {
 }
 
 html[data-appearance="dark"] {
+  color-scheme: dark;
+  --brand-fg: color-mix(in srgb, var(--brand-primary) 58%, #ffffff);
   --surface-canvas: #000000;
   --surface-canvas-grad: radial-gradient(
       900px circle at 20% -15%,
-      rgba(var(--brand-rgb), 0.16),
+      rgba(var(--brand-rgb), 0.2),
       transparent 55%
     ),
     #000000;
-  --surface-card: rgba(28, 28, 30, 0.92);
+  --surface-card: rgba(28, 28, 30, 0.94);
   --surface-elevated: #2c2c2e;
-  --surface-glass: rgba(24, 24, 26, 0.78);
-  --surface-dock: rgba(28, 28, 30, 0.86);
+  --surface-chip: rgba(255, 255, 255, 0.1);
+  --surface-hover: rgba(255, 255, 255, 0.09);
+  --surface-glass: rgba(22, 22, 24, 0.84);
+  --surface-dock: rgba(28, 28, 30, 0.9);
 
-  --ink-primary: #f5f5f7;
-  --ink-secondary: #a1a1a6;
-  --ink-muted: #7c7c82;
+  --ink-primary: #ffffff;
+  --ink-secondary: #d1d1d6;
+  --ink-muted: #aeaeb2;
 
-  --border-hairline: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --shadow-card: 0 10px 32px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-dock: 0 20px 48px -6px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --border-hairline: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --shadow-card: 0 10px 32px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-dock: 0 20px 48px -6px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 html,
@@ -152,6 +164,16 @@ body {
   box-shadow: 0 0 0 3.5px rgba(var(--brand-rgb), 0.18);
 }
 
+.apple-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.apple-input option {
+  background-color: var(--surface-card);
+  color: var(--ink-primary);
+}
+
 .brand-bg {
   background-color: var(--brand-primary);
   color: var(--brand-primary-ink);
@@ -159,12 +181,52 @@ body {
 }
 
 .brand-tint {
-  background-color: rgba(var(--brand-rgb), 0.12);
-  color: var(--brand-primary);
+  background-color: rgba(var(--brand-rgb), 0.14);
+  color: var(--brand-fg);
+}
+
+html[data-appearance="dark"] .brand-tint {
+  background-color: rgba(var(--brand-rgb), 0.24);
 }
 
 .brand-text {
-  color: var(--brand-primary);
+  color: var(--brand-fg);
+}
+
+.surface-chip {
+  background-color: var(--surface-chip);
+}
+
+.surface-hover:hover {
+  background-color: var(--surface-hover);
+}
+
+.apple-text-emerald {
+  color: #166534;
+}
+
+html[data-appearance="dark"] .apple-text-emerald {
+  color: #4ade80;
+}
+
+.apple-text-danger {
+  color: #c81e1e;
+}
+
+html[data-appearance="dark"] .apple-text-danger {
+  color: #ff6961;
+}
+
+.apple-notice-danger {
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: #b91c1c;
+}
+
+html[data-appearance="dark"] .apple-notice-danger {
+  background-color: rgba(255, 69, 58, 0.16);
+  border-color: rgba(255, 105, 97, 0.35);
+  color: #fca5a5;
 }
 
 .ink-primary {

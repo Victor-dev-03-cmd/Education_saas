@@ -117,7 +117,7 @@ function BranchesContent() {
               className="apple-input touch-target rounded-2xl px-3.5 text-sm"
             />
           </div>
-          {formError && <p className="text-xs font-medium text-rose-600">{formError}</p>}
+          {formError && <p className="apple-text-danger text-xs font-medium">{formError}</p>}
           <button
             type="submit"
             disabled={createMutation.isPending}

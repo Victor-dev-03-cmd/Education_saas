@@ -87,7 +87,7 @@ function SafetyContent() {
       </div>
 
       {me?.activeRole === "platform_super_admin" && (
-        <div className="rounded-3xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs font-semibold text-rose-700">
+        <div className="apple-notice-danger rounded-3xl p-4 text-xs font-semibold">
           {t(locale, "safety.gpsDeniedPlatformAdmin")}
         </div>
       )}
@@ -123,7 +123,7 @@ function SafetyContent() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <span className="apple-pill-emerald inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold">
                     <Verify size={14} color="currentColor" variant="Bulk" />
                     {JOURNEY_STATE_LABELS[item.journeyState][locale]}
                   </span>
@@ -146,7 +146,7 @@ function SafetyContent() {
             role="status"
             className={`mt-4 rounded-2xl border p-3.5 text-xs font-medium ${
               probeTone === "error"
-                ? "border-rose-500/30 bg-rose-500/10 text-rose-700"
+                ? "apple-notice-danger"
                 : "border-[var(--brand-primary)]/30 brand-tint"
             }`}
           >

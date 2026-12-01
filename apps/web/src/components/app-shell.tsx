@@ -193,7 +193,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className={`touch-target flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[14px] font-medium transition-all ${
                   active
                     ? "brand-bg font-semibold"
-                    : "ink-secondary hover:bg-black/[0.04] hover:text-[var(--ink-primary)]"
+                    : "ink-secondary surface-hover hover:text-[var(--ink-primary)]"
                 }`}
               >
                 <Icon
@@ -222,7 +222,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={handleSignOut}
-            className="touch-target flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-500/10"
+            className="apple-text-danger touch-target flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2 text-xs font-semibold transition-colors hover:bg-rose-500/15"
           >
             <Logout size={18} color="currentColor" variant="Bulk" />
             <span>{t(locale, "auth.signOut")}</span>
@@ -318,10 +318,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-label="Language"
                   value={locale}
                   onChange={(e) => setLocale(e.target.value as Locale)}
-                  className="bg-transparent pr-1 text-xs font-semibold outline-none"
+                  className="ink-primary bg-transparent pr-1 text-xs font-semibold outline-none"
                 >
                   {(["en", "ta", "si"] as Locale[]).map((code) => (
-                    <option key={code} value={code} className="text-slate-900">
+                    <option key={code} value={code}>
                       {LOCALE_LABELS[code]}
                     </option>
                   ))}
