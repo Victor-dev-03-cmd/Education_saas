@@ -13,23 +13,40 @@ import {
   type Database,
 } from "@education-os/database";
 
+export function getAllowedOrigins(): string[] {
+  const env = getEnv();
+  const origins = new Set<string>([
+    env.APP_URL,
+    env.API_URL,
+    "http://localhost:3100",
+    "http://localhost:4100",
+    "http://127.0.0.1:3100",
+    "http://127.0.0.1:4100",
+  ]);
+  if (process.env.VERCEL_URL) {
+    origins.add(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    origins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+  return [...origins];
+}
+
 export function createAuth(db: Database = getDb()) {
   const env = getEnv();
   const isProd = env.NODE_ENV === "production";
+  const resolvedBaseUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : env.APP_URL;
 
   return betterAuth({
     appName: env.APP_NAME,
     secret: env.AUTH_SECRET,
-    baseURL: env.API_URL,
+    baseURL: resolvedBaseUrl,
     basePath: "/api/auth",
-    trustedOrigins: [
-      env.APP_URL,
-      env.API_URL,
-      "http://localhost:3100",
-      "http://localhost:4100",
-      "http://127.0.0.1:3100",
-      "http://127.0.0.1:4100",
-    ],
+    trustedOrigins: getAllowedOrigins(),
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: {

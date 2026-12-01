@@ -765,9 +765,9 @@ export async function getRoleDashboard(
           { id: "branches", labelKey: "action.manageBranches", href: "/branches", available: true },
           { id: "team", labelKey: "action.manageTeam", href: "/team", available: true },
           { id: "settings", labelKey: "action.institutionSettings", href: "/settings", available: true },
-          { id: "admissions", labelKey: "action.studentAdmissions", href: "/students", available: false, phaseTag: "EDU-03" },
+          { id: "admissions", labelKey: "action.studentAdmissions", href: "/students", available: true },
+          { id: "finance", labelKey: "action.feesBilling", href: "/finance", available: true },
           { id: "attendance", labelKey: "action.qrAttendance", href: "/attendance", available: false, phaseTag: "EDU-04" },
-          { id: "finance", labelKey: "action.feesBilling", href: "/finance", available: false, phaseTag: "EDU-06" },
         ];
       }
 
@@ -931,3 +931,5 @@ export async function getGuardedStudentLocation(
       "GPS coordinates are an estimate and must not be treated alone as proof of physical safety.",
   };
 }
+
+export * from "./onboarding-billing";

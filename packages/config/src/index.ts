@@ -9,8 +9,14 @@ const envSchema = z.object({
 
   APP_URL: z.string().url().default("http://localhost:3100"),
   API_URL: z.string().url().default("http://localhost:4100"),
+  EXTERNAL_API_URL: z.string().optional().default(""),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(4100),
   WEB_PORT: z.coerce.number().int().min(1).max(65535).default(3100),
+
+  SUPER_ADMIN_EMAIL: z.string().optional().default(""),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().optional().default(""),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().optional().default(""),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(""),
 
   DATABASE_URL: z
     .string()

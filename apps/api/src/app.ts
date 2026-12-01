@@ -5,8 +5,12 @@ import {
   createBranchSchema,
   createInstitutionSchema,
   createMembershipSchema,
+  createStudentSchema,
   paginationQuerySchema,
+  publicRegisterInstitutionSchema,
   ROLE_CODES,
+  studentIdSignInSchema,
+  submitSubscriptionPaymentSchema,
   switchInstitutionSchema,
   updateInstitutionSchema,
   type PermissionCode,
@@ -20,6 +24,7 @@ import {
 } from "@education-os/database";
 import {
   createAuth,
+  getAllowedOrigins,
   listUserSessions,
   revokeAllUserSessions,
   revokeUserSession,
@@ -28,15 +33,22 @@ import {
 import {
   assignInstitutionMembership,
   createBranch,
+  createInstitutionStudentFree,
   DomainError,
   getCurrentInstitution,
   getGuardedStudentLocation,
   getRoleDashboard,
+  getSubscriptionBillingSummary,
   listBranches,
   listInstitutionMemberships,
+  listInstitutionStudents,
+  publicRegisterInstitutionWithOwner,
   registerInstitution,
   resolveAuthMe,
+  resolveStudentByLoginCode,
+  submitSubscriptionPayment,
   switchActiveInstitution,
+  syncPermanentSuperAdmin,
   updateCurrentInstitution,
   verifyTenantAccess,
   type ResolvedTenantAccess,
@@ -66,14 +78,7 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
   const authRateLimiter = new SlidingWindowRateLimiter(30, 60_000);
   const apiRateLimiter = new SlidingWindowRateLimiter(180, 60_000);
 
-  const allowedOrigins = [
-    env.APP_URL,
-    env.API_URL,
-    "http://localhost:3100",
-    "http://localhost:4100",
-    "http://127.0.0.1:3100",
-    "http://127.0.0.1:4100",
-  ];
+  const allowedOrigins = getAllowedOrigins();
 
   const app = new Hono<{ Variables: AppVariables }>();
 
@@ -248,11 +253,116 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
     return access;
   }
 
+  // 4b. Public Self-Service Free Institution Registration & Student ID Login
+  app.post("/api/v1/public/register-institution", async (c) => {
+    const ip = c.req.header("x-forwarded-for") ?? "local";
+    const rl = authRateLimiter.check(`register:${ip}`);
+    if (!rl.allowed) {
+      c.header("Retry-After", String(rl.retryAfterSeconds));
+      return c.json({ error: { code: "RATE_LIMITED", message: "Too many registration attempts" } }, 429);
+    }
+
+    const body = await c.req.json().catch(() => null);
+    const parsed = publicRegisterInstitutionSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        { error: { code: "VALIDATION_ERROR", message: "Invalid registration form", details: parsed.error.flatten() } },
+        400,
+      );
+    }
+
+    const created = await publicRegisterInstitutionWithOwner(db, parsed.data, ip);
+
+    // Immediately sign in via Better Auth to set HTTP-only session cookie
+    const signInReq = new Request(new URL("/api/auth/sign-in/email", c.req.url), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: c.req.header("origin") ?? env.APP_URL,
+      },
+      body: JSON.stringify({
+        email: parsed.data.ownerEmail.trim().toLowerCase(),
+        password: parsed.data.password,
+      }),
+    });
+    const signInRes = await auth.handler(signInReq);
+    const setCookie = signInRes.headers.get("set-cookie");
+    if (setCookie) {
+      c.header("Set-Cookie", setCookie);
+    }
+
+    return c.json(
+      {
+        institution: created.institution,
+        branch: created.branch,
+        subscription: created.subscription,
+      },
+      201,
+    );
+  });
+
+  app.post("/api/v1/public/student-login", async (c) => {
+    const ip = c.req.header("x-forwarded-for") ?? "local";
+    const rl = authRateLimiter.check(`student-login:${ip}`);
+    if (!rl.allowed) {
+      c.header("Retry-After", String(rl.retryAfterSeconds));
+      return c.json({ error: { code: "RATE_LIMITED", message: "Too many login attempts" } }, 429);
+    }
+
+    const body = await c.req.json().catch(() => null);
+    const parsed = studentIdSignInSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        { error: { code: "VALIDATION_ERROR", message: "Enter a valid Student ID and password" } },
+        400,
+      );
+    }
+
+    const studentRecord = await resolveStudentByLoginCode(db, parsed.data.studentId);
+    if (!studentRecord) {
+      return c.json(
+        { error: { code: "INVALID_STUDENT_ID", message: "Invalid Student ID or password" } },
+        401,
+      );
+    }
+
+    const signInReq = new Request(new URL("/api/auth/sign-in/email", c.req.url), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: c.req.header("origin") ?? env.APP_URL,
+      },
+      body: JSON.stringify({
+        email: studentRecord.userEmail,
+        password: parsed.data.password,
+      }),
+    });
+    const signInRes = await auth.handler(signInReq);
+    if (!signInRes.ok) {
+      return c.json(
+        { error: { code: "INVALID_CREDENTIALS", message: "Invalid Student ID or password" } },
+        401,
+      );
+    }
+    const setCookie = signInRes.headers.get("set-cookie");
+    if (setCookie) {
+      c.header("Set-Cookie", setCookie);
+    }
+
+    return c.json({
+      studentId: studentRecord.studentLoginCode,
+      fullName: studentRecord.fullName,
+      portalAccessStatus: studentRecord.portalAccessStatus,
+      portalAccessExpiresAt: studentRecord.portalAccessExpiresAt,
+    });
+  });
+
   // 5. Authenticated v1 Routes
   const v1 = new Hono<{ Variables: AppVariables }>();
   v1.use("*", requireSession);
 
   v1.get("/auth/me", async (c) => {
+    await syncPermanentSuperAdmin(db, c.get("userId"));
     const me = await resolveAuthMe(db, c.get("userId"));
     return c.json(me);
   });
@@ -409,6 +519,63 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
         permissions: getPermissionsForRole(code),
       })),
     });
+  });
+
+  // Students (FREE creation by Education Centre + Student ID generation)
+  v1.get("/students", async (c) => {
+    const access = await requireTenant(c, "student:read");
+    const parsed = paginationQuerySchema.safeParse({
+      page: c.req.query("page"),
+      pageSize: c.req.query("pageSize"),
+    });
+    const { page, pageSize } = parsed.success ? parsed.data : { page: 1, pageSize: 20 };
+    const result = await listInstitutionStudents(db, access, page, pageSize);
+    return c.json(result);
+  });
+
+  v1.post("/students", async (c) => {
+    const access = await requireTenant(c, "student:manage");
+    const body = await c.req.json().catch(() => null);
+    const parsed = createStudentSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        { error: { code: "VALIDATION_ERROR", message: "Invalid student details", details: parsed.error.flatten() } },
+        400,
+      );
+    }
+    const created = await createInstitutionStudentFree(
+      db,
+      access,
+      parsed.data,
+      c.req.header("x-forwarded-for") ?? null,
+    );
+    return c.json(created, 201);
+  });
+
+  // Subscriptions & LKR Billing (LKR 3,000/mo Institution + LKR 500/mo Student Portal)
+  v1.get("/billing/summary", async (c) => {
+    const access = await requireTenant(c, "institution:read");
+    const summary = await getSubscriptionBillingSummary(db, access);
+    return c.json(summary);
+  });
+
+  v1.post("/billing/payments", async (c) => {
+    const access = await requireTenant(c, "institution:read");
+    const body = await c.req.json().catch(() => null);
+    const parsed = submitSubscriptionPaymentSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        { error: { code: "VALIDATION_ERROR", message: "Invalid payment submission", details: parsed.error.flatten() } },
+        400,
+      );
+    }
+    const payment = await submitSubscriptionPayment(
+      db,
+      access,
+      parsed.data,
+      c.req.header("x-forwarded-for") ?? null,
+    );
+    return c.json({ payment }, 201);
   });
 
   // Role-Specific Dashboard (EDU-02)

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@education-os/api": "workspace:*",
     "@education-os/contracts": "workspace:*",
     "@education-os/i18n": "workspace:*",
     "@education-os/ui": "workspace:*",

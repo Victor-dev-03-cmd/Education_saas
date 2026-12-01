@@ -1,16 +1,23 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInSchema, type Locale } from "@education-os/contracts";
+import {
+  signInSchema,
+  studentIdSignInSchema,
+  type Locale,
+} from "@education-os/contracts";
 import { LOCALE_LABELS, t } from "@education-os/i18n";
 import {
+  Building,
   Global,
   Lock1,
   MagicStar,
   Moon,
+  ProfileCircle,
   ShieldTick,
   Sun1,
   Verify,
@@ -20,6 +27,11 @@ import { useAppUi } from "@/components/providers";
 
 interface SignInForm {
   email: string;
+  password: string;
+}
+
+interface StudentLoginForm {
+  studentId: string;
   password: string;
 }
 
@@ -34,19 +46,20 @@ const DEMO_ACCOUNTS = [
 export default function LoginPage() {
   const router = useRouter();
   const { locale, setLocale, appearance, setAppearance } = useAppUi();
+  const [loginMode, setLoginMode] = React.useState<"email" | "student">("email");
   const [serverError, setServerError] = React.useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<SignInForm>({
+  const emailForm = useForm<SignInForm>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "" },
   });
 
-  async function onSubmit(values: SignInForm) {
+  const studentForm = useForm<StudentLoginForm>({
+    resolver: zodResolver(studentIdSignInSchema),
+    defaultValues: { studentId: "", password: "" },
+  });
+
+  async function onEmailSubmit(values: SignInForm) {
     setServerError(null);
     try {
       const res = await fetch("/api/auth/sign-in/email", {
@@ -61,9 +74,9 @@ export default function LoginPage() {
       if (!res.ok) {
         if (res.status >= 500) {
           setServerError(
-            "Backend API is unreachable (HTTP " +
+            "Database / API error (HTTP " +
               res.status +
-              "). Deploy apps/api and set API_URL in Vercel Environment Variables.",
+              "). Verify DATABASE_URL and AUTH_SECRET are configured in Vercel.",
           );
         } else {
           setServerError(t(locale, "auth.invalidCredentials"));
@@ -72,15 +85,39 @@ export default function LoginPage() {
       }
       router.replace("/");
     } catch {
-      setServerError(
-        "Cannot connect to the backend API server. Check that apps/api is running and API_URL is configured.",
-      );
+      setServerError("Cannot connect to server. Please check your internet connection.");
+    }
+  }
+
+  async function onStudentSubmit(values: StudentLoginForm) {
+    setServerError(null);
+    try {
+      const res = await fetch("/api/v1/public/student-login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId: values.studentId.trim().toUpperCase(),
+          password: values.password,
+        }),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
+        setServerError(errBody?.error?.message ?? "Invalid Student ID or password.");
+        return;
+      }
+      router.replace("/");
+    } catch {
+      setServerError("Cannot connect to server. Please try again.");
     }
   }
 
   function fillDemo(email: string) {
-    setValue("email", email, { shouldValidate: true });
-    setValue("password", "DemoPass#2026!", { shouldValidate: true });
+    setLoginMode("email");
+    emailForm.setValue("email", email, { shouldValidate: true });
+    emailForm.setValue("password", "DemoPass#2026!", { shouldValidate: true });
     setServerError(null);
   }
 
@@ -91,16 +128,13 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col justify-between px-4 py-5 md:px-8 md:py-7">
-      {/* Top Bar */}
+      {/* Minimal Apple Top Bar */}
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="brand-bg flex h-10 w-10 items-center justify-center rounded-2xl text-sm font-bold">
+        <div className="flex items-center gap-2.5">
+          <div className="brand-bg flex h-9 w-9 items-center justify-center rounded-2xl text-sm font-bold">
             E
           </div>
-          <div>
-            <div className="font-display ink-primary text-sm font-bold">{t(locale, "app.name")}</div>
-            <div className="ink-secondary text-xs">Sri Lanka • LKR • Asia/Colombo</div>
-          </div>
+          <span className="font-display ink-primary text-sm font-bold">{t(locale, "app.name")}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -141,21 +175,20 @@ export default function LoginPage() {
         </div>
       </header>
 
-      {/* Main Split Editorial Apple Layout */}
+      {/* Main Split Editorial Layout */}
       <main className="mx-auto my-6 grid w-full max-w-5xl grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        {/* Visual Editorial Showcase Column */}
         <section className="relative overflow-hidden rounded-[30px] shadow-[0_24px_50px_-18px_rgba(15,23,42,0.3)] lg:col-span-6">
           <img
             src="/images/campus-hero.jpg"
             alt="EducationOS Sri Lanka campus"
-            className="h-44 w-full object-cover lg:h-full lg:min-h-[540px]"
+            className="h-44 w-full object-cover lg:h-full lg:min-h-[560px]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
 
           <div className="absolute inset-0 flex flex-col justify-between p-5 text-white lg:p-8">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/18 px-3 py-1 text-xs font-semibold backdrop-blur-md">
               <ShieldTick size={15} color="#ffffff" variant="Bulk" />
-              {t(locale, "app.demoBadge")}
+              Free Institution Signup • Sri Lanka (LKR)
             </span>
 
             <div className="space-y-3">
@@ -163,8 +196,9 @@ export default function LoginPage() {
                 Modern Education ERP & Child Safety for Sri Lanka.
               </h2>
               <p className="hidden text-sm leading-relaxed text-white/85 lg:block">
-                Built mobile-first with multi-tenant PostgreSQL RLS, LKR double-entry accounting,
-                verified arrival check-ins, and native Tamil, Sinhala, and English typography.
+                Register your tuition centre, school, or college for free. Add unlimited students
+                free of charge. Platform plan: LKR 3,000/month • Student Portal Access: LKR
+                500/month per student via Student ID login.
               </p>
 
               <div className="hidden items-center gap-3 pt-2 lg:flex">
@@ -183,16 +217,16 @@ export default function LoginPage() {
                 <div className="text-xs text-white/90">
                   <div className="flex items-center gap-1 font-semibold">
                     <Verify size={14} color="#34D399" variant="Bulk" />
-                    <span>Zero-Trust Multi-Tenant Protection</span>
+                    <span>Supabase PostgreSQL + Multi-Tenant RLS</span>
                   </div>
-                  <div className="text-white/70">PWA Installable • Offline App Shell</div>
+                  <div className="text-white/70">EN • தமிழ் • සිංහල • Installable PWA</div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Sign-in & Demo Accounts Column */}
+        {/* Sign-In Card */}
         <div className="flex flex-col justify-center space-y-4 lg:col-span-6">
           <section className="apple-card rounded-[28px] p-6 sm:p-7">
             <h1 className="font-display ink-primary text-2xl font-bold">
@@ -200,63 +234,173 @@ export default function LoginPage() {
             </h1>
             <p className="ink-secondary mt-1 text-sm">{t(locale, "auth.signInSubtitle")}</p>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
-              <div>
-                <label htmlFor="email" className="ink-primary block text-xs font-semibold">
-                  {t(locale, "auth.email")}
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  {...register("email")}
-                  className="apple-input touch-target mt-1.5 w-full rounded-2xl px-4 text-sm"
-                  placeholder="owner@serendib.demo.lk"
-                />
-                {errors.email && (
-                  <p className="apple-text-danger mt-1 text-xs font-medium">{errors.email.message}</p>
-                )}
-              </div>
-
-              <div>
-                <label htmlFor="password" className="ink-primary block text-xs font-semibold">
-                  {t(locale, "auth.password")}
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  autoComplete="current-password"
-                  {...register("password")}
-                  className="apple-input touch-target mt-1.5 w-full rounded-2xl px-4 text-sm"
-                  placeholder="••••••••••••"
-                />
-                {errors.password && (
-                  <p className="apple-text-danger mt-1 text-xs font-medium">
-                    {errors.password.message}
-                  </p>
-                )}
-              </div>
-
-              {serverError && (
-                <div
-                  role="alert"
-                  className="apple-notice-danger rounded-2xl px-4 py-3 text-xs font-medium"
-                >
-                  {serverError}
-                </div>
-              )}
-
+            {/* Apple Segmented Control: Staff/Email vs Student ID */}
+            <div className="surface-elevated mt-4 grid grid-cols-2 gap-1 rounded-2xl p-1">
               <button
-                type="submit"
-                disabled={isSubmitting}
-                className="brand-bg touch-target flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.99] disabled:opacity-60"
+                type="button"
+                onClick={() => {
+                  setLoginMode("email");
+                  setServerError(null);
+                }}
+                className={`touch-target rounded-xl px-3 text-xs font-semibold transition ${
+                  loginMode === "email" ? "brand-bg" : "ink-secondary"
+                }`}
               >
-                <Lock1 size={18} color="#ffffff" variant="Bulk" />
-                <span>
-                  {isSubmitting ? t(locale, "auth.signingIn") : t(locale, "auth.signInButton")}
-                </span>
+                Staff / Institution
               </button>
-            </form>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoginMode("student");
+                  setServerError(null);
+                }}
+                className={`touch-target rounded-xl px-3 text-xs font-semibold transition ${
+                  loginMode === "student" ? "brand-bg" : "ink-secondary"
+                }`}
+              >
+                Student ID Login
+              </button>
+            </div>
+
+            {loginMode === "email" ? (
+              <form
+                onSubmit={emailForm.handleSubmit(onEmailSubmit)}
+                className="mt-5 space-y-4"
+                noValidate
+              >
+                <div>
+                  <label htmlFor="email" className="ink-primary block text-xs font-semibold">
+                    {t(locale, "auth.email")}
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    {...emailForm.register("email")}
+                    className="apple-input touch-target mt-1.5 w-full rounded-2xl px-4 text-sm"
+                    placeholder="owner@serendib.demo.lk"
+                  />
+                  {emailForm.formState.errors.email && (
+                    <p className="apple-text-danger mt-1 text-xs font-medium">
+                      {emailForm.formState.errors.email.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="password" className="ink-primary block text-xs font-semibold">
+                    {t(locale, "auth.password")}
+                  </label>
+                  <input
+                    id="password"
+                    type="password"
+                    autoComplete="current-password"
+                    {...emailForm.register("password")}
+                    className="apple-input touch-target mt-1.5 w-full rounded-2xl px-4 text-sm"
+                    placeholder="••••••••••••"
+                  />
+                  {emailForm.formState.errors.password && (
+                    <p className="apple-text-danger mt-1 text-xs font-medium">
+                      {emailForm.formState.errors.password.message}
+                    </p>
+                  )}
+                </div>
+
+                {serverError && (
+                  <div role="alert" className="apple-notice-danger rounded-2xl px-4 py-3 text-xs font-medium">
+                    {serverError}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={emailForm.formState.isSubmitting}
+                  className="brand-bg touch-target flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.99] disabled:opacity-60"
+                >
+                  <Lock1 size={18} color="#ffffff" variant="Bulk" />
+                  <span>
+                    {emailForm.formState.isSubmitting
+                      ? t(locale, "auth.signingIn")
+                      : t(locale, "auth.signInButton")}
+                  </span>
+                </button>
+              </form>
+            ) : (
+              <form
+                onSubmit={studentForm.handleSubmit(onStudentSubmit)}
+                className="mt-5 space-y-4"
+                noValidate
+              >
+                <div>
+                  <label htmlFor="studentId" className="ink-primary block text-xs font-semibold">
+                    Student ID
+                  </label>
+                  <input
+                    id="studentId"
+                    type="text"
+                    {...studentForm.register("studentId")}
+                    className="apple-input font-mono-code touch-target mt-1.5 w-full rounded-2xl px-4 text-sm uppercase"
+                    placeholder="SSA-2026-0001"
+                  />
+                  {studentForm.formState.errors.studentId && (
+                    <p className="apple-text-danger mt-1 text-xs font-medium">
+                      {studentForm.formState.errors.studentId.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="studentPassword" className="ink-primary block text-xs font-semibold">
+                    Student Password
+                  </label>
+                  <input
+                    id="studentPassword"
+                    type="password"
+                    {...studentForm.register("password")}
+                    className="apple-input touch-target mt-1.5 w-full rounded-2xl px-4 text-sm"
+                    placeholder="••••••••"
+                  />
+                  {studentForm.formState.errors.password && (
+                    <p className="apple-text-danger mt-1 text-xs font-medium">
+                      {studentForm.formState.errors.password.message}
+                    </p>
+                  )}
+                </div>
+
+                {serverError && (
+                  <div role="alert" className="apple-notice-danger rounded-2xl px-4 py-3 text-xs font-medium">
+                    {serverError}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={studentForm.formState.isSubmitting}
+                  className="brand-bg touch-target flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.99] disabled:opacity-60"
+                >
+                  <ProfileCircle size={18} color="#ffffff" variant="Bulk" />
+                  <span>
+                    {studentForm.formState.isSubmitting ? "Signing in…" : "Sign in with Student ID"}
+                  </span>
+                </button>
+
+                <p className="ink-muted text-center text-[11px]">
+                  Student Portal Access is LKR 500/month per student. Ask your academy for your
+                  Student ID.
+                </p>
+              </form>
+            )}
+
+            {/* Free Education Centre Registration CTA */}
+            <div className="border-hairline mt-5 border-t pt-4">
+              <Link
+                href="/register"
+                className="surface-elevated border-hairline touch-target flex w-full items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-semibold ink-primary transition hover:border-[var(--brand-primary)]"
+              >
+                <Building size={17} color="currentColor" variant="Bulk" className="brand-text" />
+                <span>Register New Education Centre (Free)</span>
+              </Link>
+            </div>
           </section>
 
           <section className="apple-card rounded-[26px] p-4 sm:p-5">
@@ -287,7 +431,7 @@ export default function LoginPage() {
       </main>
 
       <footer className="ink-muted mx-auto w-full max-w-5xl text-center text-xs">
-        EducationOS PWA • HTTP-only session cookies • PostgreSQL Kernel RLS
+        EducationOS PWA • Supabase PostgreSQL • Multi-Tenant RLS
       </footer>
     </div>
   );

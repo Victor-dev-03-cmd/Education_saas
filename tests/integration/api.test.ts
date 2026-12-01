@@ -91,4 +91,107 @@ describe("API Health, Auth, Tenancy & Worker Integration", () => {
     expect(tick.outboxProcessed).toBeGreaterThanOrEqual(0);
     expect(tick.jobsProcessed).toBeGreaterThanOrEqual(0);
   });
+
+  test("Free Education Centre registration -> Free Student creation -> Student ID login -> LKR 3,000 & LKR 500 subscriptions", async () => {
+    const unique = Date.now().toString().slice(-6);
+    const ownerEmail = `founder.${unique}@lankaacademy.lk`;
+
+    // 1. Free Education Centre registration
+    const regRes = await app.request("/api/v1/public/register-institution", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:3100" },
+      body: JSON.stringify({
+        ownerName: "Kasun Perera",
+        ownerEmail,
+        ownerPhone: "+94771234567",
+        password: "StrongPassword#2026",
+        institutionName: `Lanka Tech Tuition ${unique}`,
+        institutionType: "tuition_centre",
+        city: "Colombo",
+      }),
+    });
+    expect(regRes.status).toBe(201);
+    const regCookie = regRes.headers
+      .get("set-cookie")!
+      .split(/,(?=\s*[a-zA-Z0-9_.-]+=)/)
+      .map((part) => part.split(";")[0]!.trim())
+      .join("; ");
+    const regBody = (await regRes.json()) as {
+      subscription: { monthlyFeeMinor: number };
+    };
+    expect(regBody.subscription.monthlyFeeMinor).toBe(300000); // LKR 3,000/mo
+
+    // 2. Add a Student for FREE -> generates Student ID
+    const stuRes = await app.request("/api/v1/students", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: regCookie,
+        Origin: "http://localhost:3100",
+      },
+      body: JSON.stringify({
+        fullName: "Nethmi Silva",
+        gradeLevel: "Grade 12",
+        guardianName: "Sunil Silva",
+        guardianPhone: "+94779876543",
+        studentPassword: "StudentPass#2026",
+      }),
+    });
+    expect(stuRes.status).toBe(201);
+    const stuBody = (await stuRes.json()) as {
+      student: { id: string; portalAccessStatus: string; portalMonthlyFeeMinor: number };
+      credentials: { studentId: string; initialPassword: string };
+    };
+    expect(stuBody.student.portalAccessStatus).toBe("inactive");
+    expect(stuBody.student.portalMonthlyFeeMinor).toBe(50000); // LKR 500/mo
+
+    // 3. Pay LKR 3,000 monthly institution fee & LKR 500 student portal fee
+    const instPay = await app.request("/api/v1/billing/payments", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: regCookie,
+        Origin: "http://localhost:3100",
+      },
+      body: JSON.stringify({
+        paymentCategory: "institution_monthly",
+        method: "bank_transfer",
+        referenceNumber: `BOC-${unique}`,
+      }),
+    });
+    expect(instPay.status).toBe(201);
+
+    const stuPay = await app.request("/api/v1/billing/payments", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: regCookie,
+        Origin: "http://localhost:3100",
+      },
+      body: JSON.stringify({
+        paymentCategory: "student_portal_monthly",
+        studentId: stuBody.student.id,
+        method: "cash",
+        referenceNumber: `STU-${unique}`,
+      }),
+    });
+    expect(stuPay.status).toBe(201);
+
+    // 4. Student logs in using Student ID!
+    const stuLogin = await app.request("/api/v1/public/student-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:3100" },
+      body: JSON.stringify({
+        studentId: stuBody.credentials.studentId,
+        password: stuBody.credentials.initialPassword,
+      }),
+    });
+    expect(stuLogin.status).toBe(200);
+    const stuLoginJson = (await stuLogin.json()) as {
+      studentId: string;
+      portalAccessStatus: string;
+    };
+    expect(stuLoginJson.studentId).toBe(stuBody.credentials.studentId);
+    expect(stuLoginJson.portalAccessStatus).toBe("active");
+  });
 });

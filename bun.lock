@@ -31,6 +31,7 @@
       "name": "@education-os/web",
       "version": "0.1.0",
       "dependencies": {
+        "@education-os/api": "workspace:*",
         "@education-os/contracts": "workspace:*",
         "@education-os/i18n": "workspace:*",
         "@education-os/ui": "workspace:*",
@@ -109,9 +110,11 @@
       "name": "@education-os/domain",
       "version": "0.1.0",
       "dependencies": {
+        "@education-os/config": "workspace:*",
         "@education-os/contracts": "workspace:*",
         "@education-os/database": "workspace:*",
         "@education-os/security": "workspace:*",
+        "better-auth": "^1.2.8",
         "drizzle-orm": "^0.41.0",
       },
     },

@@ -9,21 +9,28 @@ export type Database = PostgresJsDatabase<typeof schema>;
 let sqlClient: postgres.Sql | null = null;
 let dbInstance: Database | null = null;
 
+function buildPostgresOptions(connectionString: string, max: number): postgres.Options<Record<string, never>> {
+  const isSupabaseOrPooler =
+    connectionString.includes("supabase.co") ||
+    connectionString.includes("pooler.supabase.com") ||
+    connectionString.includes(":6543");
+  return {
+    max,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    // Required for Supabase PgBouncer transaction pooler (port 6543)
+    prepare: isSupabaseOrPooler ? false : true,
+    ssl: isSupabaseOrPooler ? "require" : undefined,
+  };
+}
+
 export function getSqlClient(connectionString?: string): postgres.Sql {
   if (connectionString) {
-    return postgres(connectionString, {
-      max: 5,
-      idle_timeout: 20,
-      connect_timeout: 10,
-    });
+    return postgres(connectionString, buildPostgresOptions(connectionString, 5));
   }
   if (!sqlClient) {
     const env = getEnv();
-    sqlClient = postgres(env.DATABASE_URL, {
-      max: 10,
-      idle_timeout: 20,
-      connect_timeout: 10,
-    });
+    sqlClient = postgres(env.DATABASE_URL, buildPostgresOptions(env.DATABASE_URL, 10));
   }
   return sqlClient;
 }

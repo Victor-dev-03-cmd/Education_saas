@@ -69,10 +69,14 @@ export const subscriptions = pgTable(
     institutionId: uuid("institution_id")
       .notNull()
       .references(() => institutions.id, { onDelete: "cascade" }),
-    planCode: text("plan_code").notNull().default("starter_lk"),
-    status: text("status").notNull().default("trialing"),
-    maxStudents: integer("max_students").notNull().default(250),
-    maxBranches: integer("max_branches").notNull().default(3),
+    planCode: text("plan_code").notNull().default("institution_standard_lk"),
+    status: text("status").notNull().default("active"),
+    monthlyFeeMinor: bigint("monthly_fee_minor", { mode: "number" }).notNull().default(300000), // LKR 3,000.00
+    billingStatus: text("billing_status").notNull().default("pending_payment"),
+    lastPaymentReference: text("last_payment_reference"),
+    lastPaidAt: timestamp("last_paid_at", { withTimezone: true }),
+    maxStudents: integer("max_students").notNull().default(5000),
+    maxBranches: integer("max_branches").notNull().default(10),
     entitlementsJson: jsonb("entitlements_json").default({}).notNull(),
     currentPeriodStart: timestamp("current_period_start", { withTimezone: true }).defaultNow().notNull(),
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }).notNull(),
@@ -80,6 +84,30 @@ export const subscriptions = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("subscriptions_institution_idx").on(t.institutionId)],
+);
+
+export const subscriptionPayments = pgTable(
+  "subscription_payments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    institutionId: uuid("institution_id")
+      .notNull()
+      .references(() => institutions.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id").references(() => students.id, { onDelete: "set null" }),
+    paymentCategory: text("payment_category").notNull(), // institution_monthly | student_portal_monthly
+    amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
+    currency: text("currency").notNull().default("LKR"),
+    method: text("method").notNull().default("bank_transfer"),
+    referenceNumber: text("reference_number").notNull(),
+    status: text("status").notNull().default("verified"), // pending_verification | verified | rejected
+    submittedByUserId: text("submitted_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    verifiedByUserId: text("verified_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    periodStart: timestamp("period_start", { withTimezone: true }).defaultNow().notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("subscription_payments_inst_idx").on(t.institutionId)],
 );
 
 // ============================================================================
@@ -334,10 +362,17 @@ export const students = pgTable(
       .references(() => branches.id, { onDelete: "restrict" }),
     userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
     admissionNumber: text("admission_number").notNull(),
+    studentLoginCode: text("student_login_code"),
     opaqueQrToken: text("opaque_qr_token").notNull(),
     fullName: text("full_name").notNull(),
+    gradeLevel: text("grade_level"),
+    guardianName: text("guardian_name"),
+    guardianPhone: text("guardian_phone"),
     dateOfBirth: date("date_of_birth"),
     status: text("status").notNull().default("active"),
+    portalAccessStatus: text("portal_access_status").notNull().default("inactive"), // inactive | active | expired
+    portalMonthlyFeeMinor: bigint("portal_monthly_fee_minor", { mode: "number" }).notNull().default(50000), // LKR 500.00
+    portalAccessExpiresAt: timestamp("portal_access_expires_at", { withTimezone: true }),
     photoObjectKey: text("photo_object_key"),
     emergencyContactJson: jsonb("emergency_contact_json").default({}).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -346,6 +381,7 @@ export const students = pgTable(
   (t) => [
     uniqueIndex("students_inst_adm_uq").on(t.institutionId, t.admissionNumber),
     uniqueIndex("students_qr_token_uq").on(t.opaqueQrToken),
+    uniqueIndex("students_login_code_uq").on(t.studentLoginCode),
     index("students_institution_idx").on(t.institutionId),
   ],
 );
@@ -937,6 +973,7 @@ export const schema = {
   institutions,
   branches,
   subscriptions,
+  subscriptionPayments,
   users,
   authSessions,
   authAccounts,

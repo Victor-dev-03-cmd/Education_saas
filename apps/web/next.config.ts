@@ -1,34 +1,43 @@
 import type { NextConfig } from "next";
 
-const apiOrigin = process.env.API_URL ?? "http://127.0.0.1:4100";
+const externalApiOrigin = process.env.EXTERNAL_API_URL;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
   transpilePackages: [
+    "@education-os/api",
+    "@education-os/auth",
+    "@education-os/config",
     "@education-os/contracts",
+    "@education-os/database",
+    "@education-os/domain",
     "@education-os/i18n",
+    "@education-os/security",
     "@education-os/ui",
     "iconsax-reactjs",
   ],
   async rewrites() {
+    if (!externalApiOrigin) {
+      return [];
+    }
     return [
       {
         source: "/api/:path*",
-        destination: `${apiOrigin}/api/:path*`,
+        destination: `${externalApiOrigin}/api/:path*`,
       },
       {
         source: "/health",
-        destination: `${apiOrigin}/health`,
+        destination: `${externalApiOrigin}/health`,
       },
       {
         source: "/ready",
-        destination: `${apiOrigin}/ready`,
+        destination: `${externalApiOrigin}/ready`,
       },
       {
         source: "/openapi.json",
-        destination: `${apiOrigin}/openapi.json`,
+        destination: `${externalApiOrigin}/openapi.json`,
       },
     ];
   },

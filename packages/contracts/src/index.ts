@@ -144,6 +144,53 @@ export const signInSchema = z.object({
   password: z.string().min(8).max(128),
 });
 
+export const studentIdSignInSchema = z.object({
+  studentId: z.string().trim().min(3).max(40),
+  password: z.string().min(6).max(128),
+});
+export type StudentIdSignInInput = z.infer<typeof studentIdSignInSchema>;
+
+export const publicRegisterInstitutionSchema = z.object({
+  ownerName: z.string().trim().min(2).max(120),
+  ownerEmail: z.string().trim().email(),
+  ownerPhone: z.string().trim().min(7).max(30),
+  password: z.string().min(8).max(128),
+  institutionName: z.string().trim().min(2).max(160),
+  institutionType: z.enum(INSTITUTION_TYPES).default("tuition_centre"),
+  city: z.string().trim().min(2).max(80),
+  address: z.string().trim().max(300).optional(),
+  defaultLocale: localeSchema.default("en"),
+  primaryColor: hexColorSchema.default("#0071E3"),
+});
+export type PublicRegisterInstitutionInput = z.infer<typeof publicRegisterInstitutionSchema>;
+
+export const createStudentSchema = z.object({
+  fullName: z.string().trim().min(2).max(140),
+  branchId: z.string().uuid().optional(),
+  gradeLevel: z.string().trim().max(40).optional(),
+  dateOfBirth: z.string().optional(),
+  guardianName: z.string().trim().min(2).max(140),
+  guardianPhone: z.string().trim().min(7).max(30),
+  studentPassword: z.string().min(6).max(128).default("Student#2026"),
+});
+export type CreateStudentInput = z.infer<typeof createStudentSchema>;
+
+export const submitSubscriptionPaymentSchema = z.object({
+  paymentCategory: z.enum(["institution_monthly", "student_portal_monthly"]),
+  studentId: z.string().uuid().optional(),
+  method: z.enum(["bank_transfer", "card", "cash"]).default("bank_transfer"),
+  referenceNumber: z.string().trim().min(3).max(80),
+  notes: z.string().trim().max(300).optional(),
+});
+export type SubmitSubscriptionPaymentInput = z.infer<typeof submitSubscriptionPaymentSchema>;
+
+export const PLATFORM_PRICING_LKR = {
+  INSTITUTION_MONTHLY_MINOR: 300_000, // LKR 3,000.00 / month
+  STUDENT_PORTAL_MONTHLY_MINOR: 50_000, // LKR 500.00 / month per student
+  INSTITUTION_REGISTRATION_MINOR: 0, // Free
+  STUDENT_CREATION_MINOR: 0, // Free for institution to add students
+} as const;
+
 /**
  * Future React Native + Expo Student Safety Companion telemetry contract (EDU-12).
  * Explicitly distinguishes browser foreground estimates from native companion samples
