@@ -257,17 +257,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Ultra-Clean Minimal Apple Top Bar */}
         <header className="apple-glass sticky top-0 z-30 border-b">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:px-7">
+            {/* Left: Logo + Online status ONLY (mobile), Institution name on desktop */}
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="brand-bg inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold md:hidden">
                 E
               </span>
-              <span className="font-display ink-primary truncate text-[15px] font-semibold">
-                {me.activeInstitution?.name ?? t(locale, "app.name")}
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium ink-secondary">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    isOnline
+                      ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]"
+                      : "bg-amber-500"
+                  }`}
+                />
+                <span>{isOnline ? t(locale, "app.onlineStatus") : "Offline"}</span>
+              </span>
+              <span className="font-display ink-primary hidden truncate text-[15px] font-semibold md:inline">
+                • {me.activeInstitution?.name ?? t(locale, "app.name")}
               </span>
             </div>
 
+            {/* Right: Strictly 2 icon-only buttons (Theme + World/Language) — ZERO text */}
             <div className="flex shrink-0 items-center gap-2">
-              {/* Theme Appearance Icon Button */}
               <button
                 type="button"
                 onClick={cycleAppearance}
@@ -284,7 +295,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               </button>
 
-              {/* Language Icon-Only Button (native select overlaid cleanly) */}
               <div
                 title={`Language: ${LOCALE_LABELS[locale]}`}
                 className="apple-input relative flex h-10 w-10 items-center justify-center rounded-full transition active:scale-95"
