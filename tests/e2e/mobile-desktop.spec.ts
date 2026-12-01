@@ -35,8 +35,8 @@ test.describe("Mobile & Desktop Acceptance Tests (EDU-00 / EDU-01 / EDU-02)", ()
     await expect(page.getByRole("heading", { name: /Sign in to EducationOS/i })).toBeVisible();
     await page.screenshot({ path: join(SCREENSHOT_DIR, "mobile-login.png"), fullPage: true });
 
-    // Tap fictional demo owner card and sign in
-    await page.getByRole("button", { name: /Institution Owner \(Serendib\)/i }).click();
+    await page.getByLabel(/Email address/i).fill("owner@serendib.demo.lk");
+    await page.getByLabel(/Password/i).fill("DemoPass#2026!");
     await page.getByRole("button", { name: /^Sign in$/i }).click();
 
     await expect(page).toHaveURL(/\/$/);
@@ -73,7 +73,8 @@ test.describe("Mobile & Desktop Acceptance Tests (EDU-00 / EDU-01 / EDU-02)", ()
     const page = await context.newPage();
 
     await page.goto("/login");
-    await page.getByRole("button", { name: /Parent \/ Guardian \(Kavitha\)/i }).click();
+    await page.getByLabel(/Email address/i).fill("parent.kavitha@serendib.demo.lk");
+    await page.getByLabel(/Password/i).fill("DemoPass#2026!");
     await page.getByRole("button", { name: /^Sign in$/i }).click();
 
     await expect(page).toHaveURL(/\/$/);
@@ -101,7 +102,8 @@ test.describe("Mobile & Desktop Acceptance Tests (EDU-00 / EDU-01 / EDU-02)", ()
     const page = await context.newPage();
 
     await page.goto("/login");
-    await page.getByRole("button", { name: /Institution Owner \(Serendib\)/i }).click();
+    await page.getByLabel(/Email address/i).fill("owner@serendib.demo.lk");
+    await page.getByLabel(/Password/i).fill("DemoPass#2026!");
     await page.getByRole("button", { name: /^Sign in$/i }).click();
 
     await expect(page).toHaveURL(/\/$/);

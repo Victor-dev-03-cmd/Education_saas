@@ -164,6 +164,17 @@ export const publicRegisterInstitutionSchema = z.object({
 });
 export type PublicRegisterInstitutionInput = z.infer<typeof publicRegisterInstitutionSchema>;
 
+export const publicRoleSignupSchema = z.object({
+  role: z.enum(["teacher", "parent_guardian"]),
+  fullName: z.string().trim().min(2).max(120),
+  email: z.string().trim().email(),
+  phone: z.string().trim().min(7).max(30),
+  password: z.string().min(8).max(128),
+  institutionSlug: z.string().trim().max(80).optional(),
+  studentIdCode: z.string().trim().max(40).optional(),
+});
+export type PublicRoleSignupInput = z.infer<typeof publicRoleSignupSchema>;
+
 export const createStudentSchema = z.object({
   fullName: z.string().trim().min(2).max(140),
   branchId: z.string().uuid().optional(),

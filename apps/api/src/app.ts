@@ -8,6 +8,7 @@ import {
   createStudentSchema,
   paginationQuerySchema,
   publicRegisterInstitutionSchema,
+  publicRoleSignupSchema,
   ROLE_CODES,
   studentIdSignInSchema,
   submitSubscriptionPaymentSchema,
@@ -43,6 +44,7 @@ import {
   listInstitutionMemberships,
   listInstitutionStudents,
   publicRegisterInstitutionWithOwner,
+  publicSignupTeacherOrParent,
   registerInstitution,
   resolveAuthMe,
   resolveStudentByLoginCode,
@@ -299,6 +301,45 @@ export function createApp(deps?: { db?: Database; auth?: AuthInstance }) {
       },
       201,
     );
+  });
+
+  app.post("/api/v1/public/signup-role", async (c) => {
+    const ip = c.req.header("x-forwarded-for") ?? "local";
+    const rl = authRateLimiter.check(`signup-role:${ip}`);
+    if (!rl.allowed) {
+      c.header("Retry-After", String(rl.retryAfterSeconds));
+      return c.json({ error: { code: "RATE_LIMITED", message: "Too many signup attempts" } }, 429);
+    }
+
+    const body = await c.req.json().catch(() => null);
+    const parsed = publicRoleSignupSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        { error: { code: "VALIDATION_ERROR", message: "Invalid signup details", details: parsed.error.flatten() } },
+        400,
+      );
+    }
+
+    const created = await publicSignupTeacherOrParent(db, parsed.data, ip);
+
+    const signInReq = new Request(new URL("/api/auth/sign-in/email", c.req.url), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: c.req.header("origin") ?? env.APP_URL,
+      },
+      body: JSON.stringify({
+        email: parsed.data.email.trim().toLowerCase(),
+        password: parsed.data.password,
+      }),
+    });
+    const signInRes = await auth.handler(signInReq);
+    const setCookie = signInRes.headers.get("set-cookie");
+    if (setCookie) {
+      c.header("Set-Cookie", setCookie);
+    }
+
+    return c.json(created, 201);
   });
 
   app.post("/api/v1/public/student-login", async (c) => {

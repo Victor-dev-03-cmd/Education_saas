@@ -6,6 +6,7 @@ import {
   ROLE_CODES,
   type CreateStudentInput,
   type PublicRegisterInstitutionInput,
+  type PublicRoleSignupInput,
   type RoleCode,
   type SubmitSubscriptionPaymentInput,
 } from "@education-os/contracts";
@@ -16,12 +17,15 @@ import {
   authAccounts,
   branches,
   eventOutbox,
+  guardians,
   institutions,
   memberships,
   roles,
+  studentGuardians,
   students,
   subscriptionPayments,
   subscriptions,
+  teachers,
   users,
   withTenantContext,
   type Database,
@@ -57,7 +61,8 @@ async function ensureRoleRow(db: Database, code: RoleCode) {
 }
 
 /**
- * Ensures the configured permanent SUPER_ADMIN_EMAIL always holds platform_super_admin role.
+ * Ensures the configured permanent SUPER_ADMIN_EMAIL (laxsan732@gmail.com)
+ * ALWAYS holds platform_super_admin role across the Platform HQ & all institutions.
  */
 export async function syncPermanentSuperAdmin(db: Database, userId: string): Promise<void> {
   const superEmail = getEnv().SUPER_ADMIN_EMAIL.trim().toLowerCase();
@@ -67,7 +72,31 @@ export async function syncPermanentSuperAdmin(db: Database, userId: string): Pro
   if (!user || user.email.toLowerCase() !== superEmail) return;
 
   const superRole = await ensureRoleRow(db, "platform_super_admin");
-  const allInsts = await db.select({ id: institutions.id }).from(institutions).limit(25);
+
+  // Ensure Platform HQ exists even on a brand-new database
+  let [hq] = await db
+    .select({ id: institutions.id })
+    .from(institutions)
+    .where(eq(institutions.slug, "educationos-platform-hq"));
+  if (!hq) {
+    const [inserted] = await db
+      .insert(institutions)
+      .values({
+        name: "EducationOS Platform Admin",
+        slug: "educationos-platform-hq",
+        institutionType: "multi_branch_academy",
+        primaryColor: "#0071E3",
+        currency: "LKR",
+        timezone: "Asia/Colombo",
+        defaultLocale: "en",
+        email: superEmail,
+      })
+      .onConflictDoNothing()
+      .returning({ id: institutions.id });
+    hq = inserted;
+  }
+
+  const allInsts = await db.select({ id: institutions.id }).from(institutions).limit(50);
   for (const inst of allInsts) {
     await db
       .insert(memberships)
@@ -80,6 +109,194 @@ export async function syncPermanentSuperAdmin(db: Database, userId: string): Pro
       })
       .onConflictDoNothing();
   }
+
+  if (!user.activeInstitutionId && hq) {
+    await db
+      .update(users)
+      .set({ activeInstitutionId: hq.id, updatedAt: new Date() })
+      .where(eq(users.id, user.id));
+  }
+}
+
+/**
+ * Self-service account creation for Teacher or Parent / Guardian.
+ * NEVER accepts platform_super_admin / admin role selection from public signup;
+ * permanent SUPER_ADMIN_EMAIL is automatically elevated server-side only.
+ */
+export async function publicSignupTeacherOrParent(
+  db: Database,
+  input: PublicRoleSignupInput,
+  ipAddress?: string | null,
+) {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, normalizedEmail));
+  if (existing) {
+    throw new DomainError(
+      "EMAIL_ALREADY_REGISTERED",
+      "An account with this email already exists. Please sign in instead.",
+      409,
+    );
+  }
+
+  const isSuperEmail =
+    getEnv().SUPER_ADMIN_EMAIL.trim().toLowerCase() === normalizedEmail &&
+    getEnv().SUPER_ADMIN_EMAIL.trim().length > 0;
+
+  let targetInstitutionId: string | null = null;
+  let linkedStudentId: string | null = null;
+
+  if (input.role === "parent_guardian") {
+    if (!input.studentIdCode?.trim()) {
+      throw new DomainError(
+        "STUDENT_ID_REQUIRED",
+        "Enter your child's Student ID (provided by their Education Centre) to create a Parent account.",
+        400,
+      );
+    }
+    const studentMatch = await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT set_config('app.is_platform_admin', 'true', true)`);
+      const [row] = await tx
+        .select({ id: students.id, institutionId: students.institutionId })
+        .from(students)
+        .where(ilike(students.studentLoginCode, input.studentIdCode!.trim().toUpperCase()))
+        .limit(1);
+      return row ?? null;
+    });
+
+    if (!studentMatch) {
+      throw new DomainError(
+        "STUDENT_NOT_FOUND",
+        "No student found with that Student ID. Please verify the ID with your Education Centre.",
+        404,
+      );
+    }
+    targetInstitutionId = studentMatch.institutionId;
+    linkedStudentId = studentMatch.id;
+  } else {
+    // Teacher signup: look up institution by slug/code (or Platform HQ if SUPER_ADMIN_EMAIL)
+    if (isSuperEmail) {
+      const [hq] = await db
+        .select({ id: institutions.id })
+        .from(institutions)
+        .where(eq(institutions.slug, "educationos-platform-hq"));
+      targetInstitutionId = hq?.id ?? null;
+    }
+    if (!targetInstitutionId) {
+      if (!input.institutionSlug?.trim()) {
+        throw new DomainError(
+          "INSTITUTION_CODE_REQUIRED",
+          "Enter your Education Centre slug/code to register as a Teacher.",
+          400,
+        );
+      }
+      const [inst] = await db
+        .select({ id: institutions.id })
+        .from(institutions)
+        .where(ilike(institutions.slug, input.institutionSlug.trim().toLowerCase()))
+        .limit(1);
+      if (!inst) {
+        throw new DomainError(
+          "INSTITUTION_NOT_FOUND",
+          "Education Centre not found. Check the Centre code/slug with your administrator.",
+          404,
+        );
+      }
+      targetInstitutionId = inst.id;
+    }
+  }
+
+  const targetRole = await ensureRoleRow(db, isSuperEmail ? "platform_super_admin" : input.role);
+  const hashedPassword = await hashPassword(input.password);
+  const userId = crypto.randomUUID();
+
+  await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT set_config('app.current_institution_id', ${targetInstitutionId!}, true),
+                 set_config('app.current_user_id', ${userId}, true),
+                 set_config('app.is_platform_admin', 'false', true)`,
+    );
+
+    await tx.insert(users).values({
+      id: userId,
+      name: input.fullName,
+      email: normalizedEmail,
+      emailVerified: true,
+      phone: input.phone,
+      preferredLocale: "en",
+      activeInstitutionId: targetInstitutionId,
+      isDemoAccount: false,
+      lastReauthAt: new Date(),
+    });
+
+    await tx.insert(authAccounts).values({
+      id: `acc-${userId}`,
+      accountId: userId,
+      providerId: "credential",
+      userId,
+      password: hashedPassword,
+    });
+
+    await tx.insert(memberships).values({
+      userId,
+      institutionId: targetInstitutionId!,
+      branchId: null,
+      roleId: targetRole.id,
+      status: "active",
+    });
+
+    if (!isSuperEmail && input.role === "teacher") {
+      await tx.insert(teachers).values({
+        institutionId: targetInstitutionId!,
+        userId,
+        employeeCode: `TCH-${Date.now().toString().slice(-5)}`,
+        fullName: input.fullName,
+      });
+    }
+
+    if (!isSuperEmail && input.role === "parent_guardian" && linkedStudentId) {
+      const [g] = await tx
+        .insert(guardians)
+        .values({
+          institutionId: targetInstitutionId!,
+          userId,
+          fullName: input.fullName,
+          phone: input.phone,
+          email: normalizedEmail,
+          verificationStatus: "pending",
+        })
+        .returning({ id: guardians.id });
+
+      if (g) {
+        await tx
+          .insert(studentGuardians)
+          .values({
+            institutionId: targetInstitutionId!,
+            studentId: linkedStudentId,
+            guardianId: g.id,
+            relationship: "parent",
+            isPrimary: false,
+            isVerified: false, // Institution verifies guardian before GPS location access is granted
+          })
+          .onConflictDoNothing();
+      }
+    }
+
+    await tx.insert(auditLogs).values({
+      institutionId: targetInstitutionId,
+      actorUserId: userId,
+      action: `user.signup_${input.role}`,
+      entityType: "user",
+      entityId: userId,
+      metadataJson: { role: isSuperEmail ? "platform_super_admin" : input.role },
+      ipAddress: ipAddress ?? null,
+    });
+  });
+
+  if (isSuperEmail) {
+    await syncPermanentSuperAdmin(db, userId);
+  }
+
+  return { userId, role: isSuperEmail ? "platform_super_admin" : input.role };
 }
 
 /**
