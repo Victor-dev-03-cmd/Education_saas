@@ -1,34 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource/noto-sans-tamil/400.css";
+import "@fontsource/noto-sans-tamil/600.css";
+import "@fontsource/noto-sans-tamil/700.css";
+import "@fontsource/noto-sans-sinhala/400.css";
+import "@fontsource/noto-sans-sinhala/600.css";
+import "@fontsource/noto-sans-sinhala/700.css";
+import "@fontsource/jetbrains-mono/500.css";
 import { Providers } from "@/components/providers";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const notoTamil = Noto_Sans_Tamil({
-  subsets: ["tamil"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-tamil",
-  display: "swap",
-});
-
-const notoSinhala = Noto_Sans_Sinhala({
-  subsets: ["sinhala"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sinhala",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "EducationOS — Mobile-First Education ERP & Student Safety",
@@ -51,12 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      data-appearance="tinted"
-      data-density="comfortable"
-      className={`${inter.variable} ${notoTamil.variable} ${notoSinhala.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="en" data-appearance="tinted" data-density="comfortable">
       <body>
         <Providers>{children}</Providers>
       </body>

@@ -80,9 +80,9 @@ body {
     BlinkMacSystemFont,
     "SF Pro Display",
     "SF Pro Text",
-    var(--font-inter),
-    var(--font-tamil),
-    var(--font-sinhala),
+    "Inter Variable",
+    "Noto Sans Tamil",
+    "Noto Sans Sinhala",
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -95,7 +95,7 @@ body {
 }
 
 .font-mono-code {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 .tabular-nums {
