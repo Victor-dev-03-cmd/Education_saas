@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     applyBrandColor,
     isOnline,
   } = useAppUi();
-  const { data: me, isLoading, error } = useAuthMe();
+  const { data: me, isLoading, error, refetch } = useAuthMe();
   const [switching, setSwitching] = React.useState(false);
 
   React.useEffect(() => {
@@ -143,7 +143,51 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (!me) {
-    return null;
+    if (error && error.status !== 401) {
+      return (
+        <div className="flex min-h-screen items-center justify-center p-5">
+          <div className="apple-card max-w-md space-y-4 rounded-[28px] p-6 text-center">
+            <div className="brand-bg mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-bold">
+              E
+            </div>
+            <div>
+              <h1 className="font-display ink-primary text-lg font-bold">
+                Backend API Unavailable ({error.status})
+              </h1>
+              <p className="ink-secondary mt-1.5 text-xs leading-relaxed">
+                EducationOS web app is running, but could not reach the backend API server. In
+                production, deploy <code className="font-mono-code">apps/api</code> and configure{" "}
+                <code className="font-mono-code">API_URL</code> in Vercel Environment Variables.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="brand-bg touch-target rounded-full px-5 py-2 text-xs font-semibold"
+              >
+                {t(locale, "common.errorRetry")}
+              </button>
+              <Link
+                href="/login"
+                className="apple-input touch-target inline-flex items-center rounded-full px-5 py-2 text-xs font-semibold"
+              >
+                Open Sign In
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <div className="apple-card flex items-center gap-3 rounded-full px-5 py-3 text-xs font-medium ink-secondary">
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[var(--brand-primary)]" />
+          <span>Redirecting to sign in…</span>
+        </div>
+      </div>
+    );
   }
 
   const isParent = me.activeRole === "parent_guardian";

@@ -59,12 +59,22 @@ export default function LoginPage() {
         }),
       });
       if (!res.ok) {
-        setServerError(t(locale, "auth.invalidCredentials"));
+        if (res.status >= 500) {
+          setServerError(
+            "Backend API is unreachable (HTTP " +
+              res.status +
+              "). Deploy apps/api and set API_URL in Vercel Environment Variables.",
+          );
+        } else {
+          setServerError(t(locale, "auth.invalidCredentials"));
+        }
         return;
       }
       router.replace("/");
     } catch {
-      setServerError(t(locale, "auth.invalidCredentials"));
+      setServerError(
+        "Cannot connect to the backend API server. Check that apps/api is running and API_URL is configured.",
+      );
     }
   }
 
