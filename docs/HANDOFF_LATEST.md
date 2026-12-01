@@ -34,14 +34,15 @@
 - **CRUD & Tenancy Endpoints:** Institution registration, current institution profile/branding update, server-paginated branch listing & creation, membership listing & role assignment, institution switching, session listing & revocation.
 - **Safe Fictional Sri Lankan Seed Data:** Two isolated tenants (*Serendib Scholars Academy (Demo)* & *Lanka Horizon Montessori (Demo)*), branches in Colombo/Kandy/Jaffna, fictional demo accounts across roles, verified guardian linkage, LKR integer minor-unit invoice/payment & balanced double-entry journal entry.
 
-### EDU-02 — Mobile-First Dashboard & PWA
-- Next.js 15 App Router + React 19 + Tailwind CSS v4 + TanStack Query + React Hook Form + Zod.
-- Same-origin `/api/*` proxy via `next.config.ts` rewrites (preserves `HttpOnly` cookies cleanly across mobile Safari/Android).
-- **PWA Capabilities:** `manifest.webmanifest`, vector icons (`192`/`512`), `sw.js` Service Worker (caches static shell & `/offline.html`; explicitly **never** caches `/api/*`), IndexedDB offline preferences helper (`src/lib/offline-db.ts`), online/offline banner, and install prompt hook.
+### EDU-02 — Mobile-First Dashboard, Apple Design System & PWA
+- Next.js 15 App Router + React 19 + Tailwind CSS v4 + TanStack Query + React Hook Form + Zod + official `iconsax-reactjs` (`Bulk` active / `Linear` inactive icons).
+- Apple-inspired visual language: native SF Pro Display/Text + self-hosted `Inter`, `Noto Sans Tamil`, `Noto Sans Sinhala`, and `JetBrains Mono` (`tabular-nums`), default **Apple Blue (`#0071E3`)** palette, 7 curated Apple accent presets + custom hex color picker, and 3 surface appearances (`Tinted Glass`, `Apple Light`, `Space Dark` OLED) in `/settings`.
+- Custom mobile-optimized artwork in `apps/web/public/images/` (308 KB total): `campus-hero.jpg`, `student-aarav.jpg`, `student-minuli.jpg`, `safety-shield.jpg`.
+- Same-origin `/api/*` proxy via `next.config.ts` rewrites (preserves `HttpOnly` cookies cleanly across mobile Safari/Android) with `devIndicators: false` so mobile navigation stays unobstructed.
+- **PWA Capabilities:** `manifest.webmanifest`, vector icons (`192`/`512`) + `app/icon.svg`, `sw.js` Service Worker (caches static shell & `/offline.html`; explicitly **never** caches `/api/*`), IndexedDB offline preferences helper (`src/lib/offline-db.ts`), online/offline banner, and install prompt hook.
 - **Role-Specific Mobile & Desktop UI:**
-  - Institution mobile bottom nav: `Home | Students | Attendance | Finance | More`
-  - Parent/Guardian mobile bottom nav: `Home | Safety | Messages | Alerts | Profile`
-  - Adaptive desktop sidebar (`>= 768px`), skeleton loading states, error retry states, configurable `--brand-primary` per institution, and live **English / தமிழ் / සිංහල** language switcher.
+  - Modern floating liquid-glass pill mobile bottom tab bar (`Home | Students | Attendance | Finance | More` for institution staff; `Home | Safety | Messages | Alerts | Profile` for parents/guardians).
+  - Adaptive frosted desktop sidebar (`>= 768px`), skeleton loading states, error retry states, Bento KPI cards, SVG health/LKR pulse rings, and live **English / தமிழ் / සිංහල** language switcher.
   - Working screens: `/login`, `/`, `/branches`, `/team`, `/settings`, `/safety`, `/more`, `/profile` + honest roadmap-badged placeholder pages for `/students`, `/attendance`, `/finance`, `/messages`, `/alerts`.
 
 ---

@@ -72,7 +72,7 @@ function SafetyContent() {
         </div>
       </section>
 
-      <div className="rounded-3xl border border-amber-500/25 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-200">
+      <div className="apple-notice-amber rounded-3xl p-4 text-xs font-medium">
         <div className="flex items-start gap-2.5">
           <Warning2 size={18} color="currentColor" variant="Bulk" className="mt-0.5 shrink-0" />
           <div className="space-y-1">

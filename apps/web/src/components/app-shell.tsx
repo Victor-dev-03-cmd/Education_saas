@@ -253,7 +253,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {me.activeInstitution?.name ?? t(locale, "app.name")}
                 </span>
                 {me.user.isDemoAccount && (
-                  <span className="hidden rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 sm:inline-flex">
+                  <span className="apple-pill-demo hidden rounded-full px-2.5 py-0.5 text-[11px] font-semibold sm:inline-flex">
                     {t(locale, "app.demoBadge")}
                   </span>
                 )}
@@ -351,7 +351,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Mobile bottom navigation"
           className="safe-bottom-dock fixed inset-x-3 z-40 mx-auto max-w-md md:hidden"
         >
-          <div className="apple-floating-dock grid grid-cols-5 items-center gap-1 rounded-[28px] p-1.5">
+          <div className="apple-floating-dock grid grid-cols-5 items-stretch gap-1 rounded-[28px] p-1.5">
             {mobileNav.map((item) => {
               const active = pathname === item.href;
               const Icon = item.icon;
@@ -360,18 +360,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`touch-target relative flex flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 py-1.5 text-[10.5px] transition-all duration-200 active:scale-95 ${
+                  className={`flex h-[54px] w-full flex-col items-center justify-center gap-1 rounded-[22px] px-1 text-center transition-all duration-200 active:scale-95 ${
                     active
                       ? "brand-tint font-semibold"
                       : "ink-secondary font-medium hover:text-[var(--ink-primary)]"
                   }`}
                 >
-                  <Icon
-                    size={21}
-                    color="currentColor"
-                    variant={active ? "Bulk" : "Linear"}
-                  />
-                  <span className="max-w-full truncate leading-tight">
+                  <span className="flex h-6 w-6 items-center justify-center">
+                    <Icon
+                      size={21}
+                      color="currentColor"
+                      variant={active ? "Bulk" : "Linear"}
+                    />
+                  </span>
+                  <span className="w-full truncate text-[10px] leading-none">
                     {t(locale, item.labelKey)}
                   </span>
                 </Link>

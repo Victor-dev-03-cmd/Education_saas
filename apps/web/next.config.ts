@@ -5,7 +5,13 @@ const apiOrigin = process.env.API_URL ?? "http://127.0.0.1:4100";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@education-os/contracts", "@education-os/i18n", "@education-os/ui"],
+  devIndicators: false,
+  transpilePackages: [
+    "@education-os/contracts",
+    "@education-os/i18n",
+    "@education-os/ui",
+    "iconsax-reactjs",
+  ],
   async rewrites() {
     return [
       {

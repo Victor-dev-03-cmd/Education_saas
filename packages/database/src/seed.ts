@@ -112,7 +112,7 @@ export async function seedDatabase(connectionString?: string): Promise<void> {
         name: "Serendib Scholars Academy (Demo)",
         slug: "serendib-scholars-demo",
         institutionType: "multi_branch_academy",
-        primaryColor: "#0F766E",
+        primaryColor: "#0071E3",
         currency: "LKR",
         timezone: "Asia/Colombo",
         defaultLocale: "en",

@@ -146,30 +146,30 @@ function DashboardContent() {
   return (
     <div className="space-y-6">
       {/* Apple Keynote Hero Banner */}
-      <section className="relative overflow-hidden rounded-[28px] shadow-[0_18px_40px_-14px_rgba(15,23,42,0.28)]">
+      <section className="relative overflow-hidden rounded-[28px] shadow-[0_18px_40px_-14px_rgba(0,113,227,0.22)]">
         <img
           src="/images/campus-hero.jpg"
           alt="Modern Sri Lankan EducationOS academy campus"
-          className="h-52 w-full object-cover object-center sm:h-56"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/15" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/45 to-black/20" />
 
-        <div className="absolute inset-0 flex flex-col justify-between p-5 text-white sm:p-6">
+        <div className="relative flex min-h-[248px] flex-col justify-between gap-5 p-5 text-white sm:min-h-[236px] sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/18 px-3 py-1 text-[11px] font-semibold backdrop-blur-md">
               <CalendarTick size={14} color="#ffffff" variant="Bulk" />
               <span>{data.academicYearLabel ?? "2026 Academic Year"}</span>
             </div>
             {colomboTime && (
-              <span className="rounded-full bg-black/35 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md">
+              <span className="rounded-full bg-black/40 px-3 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md">
                 {colomboTime} • Asia/Colombo
               </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-medium text-white/80">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-white/85">
                 {t(locale, "dashboard.welcome")} • {ROLE_LABELS[data.roleCode][locale]}
               </p>
               <h1 className="font-display mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -184,7 +184,7 @@ function DashboardContent() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/settings"
-                className="touch-target inline-flex items-center gap-1.5 rounded-full bg-white/20 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/30"
+                className="touch-target inline-flex items-center gap-1.5 rounded-full bg-white/22 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/32"
               >
                 <ColorSwatch size={16} color="#ffffff" variant="Bulk" />
                 <span>Theme Studio</span>
@@ -258,7 +258,7 @@ function DashboardContent() {
             </Link>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+          <div className="apple-notice-amber mt-4 rounded-2xl p-3 text-xs font-medium">
             <div className="flex items-start gap-2">
               <Warning2 size={16} color="currentColor" variant="Bulk" className="mt-0.5 shrink-0" />
               <span>{t(locale, "dashboard.safetyDisclaimer")}</span>
@@ -293,7 +293,7 @@ function DashboardContent() {
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+                    <span className="apple-pill-emerald inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold">
                       <Verify size={14} color="currentColor" variant="Bulk" />
                       {JOURNEY_STATE_LABELS[s.journeyState][locale]}
                     </span>

@@ -190,3 +190,35 @@ body {
 .safe-bottom-dock {
   bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+.apple-notice-amber {
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  color: #92400e;
+}
+
+html[data-appearance="dark"] .apple-notice-amber {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.3);
+  color: #fde68a;
+}
+
+.apple-pill-emerald {
+  background-color: rgba(36, 138, 61, 0.12);
+  color: #166534;
+}
+
+html[data-appearance="dark"] .apple-pill-emerald {
+  background-color: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+
+.apple-pill-demo {
+  background-color: rgba(0, 113, 227, 0.1);
+  color: #0051a8;
+}
+
+html[data-appearance="dark"] .apple-pill-demo {
+  background-color: rgba(10, 132, 255, 0.2);
+  color: #93c5fd;
+}
