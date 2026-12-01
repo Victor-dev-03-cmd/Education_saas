@@ -557,8 +557,8 @@ export async function createInstitutionStudentFree(
         .where(eq(students.institutionId, access.institutionId));
 
       const seq = String((studentTotal?.total ?? 0) + 1).padStart(4, "0");
-      const year = new Date().getUTCFullYear();
-      const studentCode = `${makePrefix(inst.slug)}-${year}-${seq}`;
+      const instTag = inst.id.replace(/-/g, "").slice(0, 4).toUpperCase();
+      const studentCode = `${makePrefix(inst.slug)}-${instTag}-${seq}`;
       const opaqueQrToken = `qr_${crypto.randomUUID().replace(/-/g, "")}`;
       const studentUserId = crypto.randomUUID();
       const internalEmail = `${studentCode.toLowerCase()}@student.educationos.local`;
