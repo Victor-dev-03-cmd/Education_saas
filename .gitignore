@@ -1,0 +1,27 @@
+# Dependencies & Caches (stored on secondary drive)
+node_modules/
+.cache/
+.turbo/
+.next/
+dist/
+build/
+coverage/
+out/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Testing & Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

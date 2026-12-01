@@ -1,0 +1,16 @@
+{
+  "name": "@education-os/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts"
+  },
+  "dependencies": {
+    "@education-os/config": "workspace:*",
+    "@education-os/database": "workspace:*",
+    "@education-os/security": "workspace:*",
+    "drizzle-orm": "^0.41.0"
+  }
+}

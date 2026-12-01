@@ -1,0 +1,27 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@education-os/config": ["packages/config/src/index.ts"],
+      "@education-os/contracts": ["packages/contracts/src/index.ts"],
+      "@education-os/database": ["packages/database/src/index.ts"],
+      "@education-os/security": ["packages/security/src/index.ts"],
+      "@education-os/auth": ["packages/auth/src/index.ts"],
+      "@education-os/domain": ["packages/domain/src/index.ts"],
+      "@education-os/i18n": ["packages/i18n/src/index.ts"],
+      "@education-os/ui": ["packages/ui/src/index.ts"]
+    }
+  },
+  "include": [
+    "apps/api/src/**/*.ts",
+    "apps/worker/src/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "scripts/**/*.ts",
+    "tests/unit/**/*.ts",
+    "tests/integration/**/*.ts",
+    "tests/security/**/*.ts"
+  ],
+  "exclude": ["node_modules", "apps/web", ".cache"]
+}

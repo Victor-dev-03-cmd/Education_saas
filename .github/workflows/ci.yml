@@ -1,0 +1,46 @@
+name: EducationOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: education_os_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_ADMIN_URL: postgresql://postgres:postgres_ci_password@127.0.0.1:5432/education_os_ci
+      DATABASE_URL: postgresql://education_os_app:education_os_dev_password@127.0.0.1:5432/education_os_ci
+      AUTH_SECRET: ci-only-secret-education-os-auth-minimum-32-chars
+      INTERNAL_API_SECRET: ci-only-secret-internal-api-minimum-32-chars
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+      - run: bun install --frozen-lockfile
+      - name: Provision app role
+        run: |
+          PGPASSWORD=postgres_ci_password psql -h 127.0.0.1 -U postgres -d education_os_ci -c "CREATE ROLE education_os_app LOGIN PASSWORD 'education_os_dev_password' NOSUPERUSER NOBYPASSRLS;"
+      - run: bun run db:migrate
+      - run: bun run db:seed
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build

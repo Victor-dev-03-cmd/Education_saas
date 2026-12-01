@@ -1,0 +1,14 @@
+{
+  "name": "@education-os/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@education-os/config": "workspace:*",
+    "@education-os/database": "workspace:*",
+    "better-auth": "^1.2.8",
+    "drizzle-orm": "^0.41.0"
+  }
+}

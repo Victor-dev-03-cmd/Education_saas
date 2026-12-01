@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Offline — EducationOS</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f8fafc; color: #0f172a; padding: 24px; }
+    .card { max-width: 380px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; text-align: center; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { font-size: 14px; color: #475569; line-height: 1.5; margin: 0 0 18px; }
+    button { background: #0f766e; color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 600; font-size: 15px; cursor: pointer; min-height: 44px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>You are offline</h1>
+    <p>EducationOS keeps the application shell available offline. Private student records and live check-ins require an active connection and will sync once connectivity resumes.</p>
+    <button onclick="location.reload()">Try again</button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,246 @@
+import { z } from "zod";
+
+export const LOCALES = ["en", "ta", "si"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const localeSchema = z.enum(LOCALES);
+
+export const ROLE_CODES = [
+  "platform_super_admin",
+  "institution_owner",
+  "branch_admin",
+  "teacher",
+  "admission_officer",
+  "accountant",
+  "parent_guardian",
+  "student",
+  "transport_coordinator",
+  "support_staff",
+] as const;
+export type RoleCode = (typeof ROLE_CODES)[number];
+export const roleCodeSchema = z.enum(ROLE_CODES);
+
+export const PERMISSION_CODES = [
+  "platform:manage",
+  "institution:read",
+  "institution:manage",
+  "branch:read",
+  "branch:manage",
+  "membership:read",
+  "membership:manage",
+  "student:read",
+  "student:manage",
+  "admission:review",
+  "attendance:read",
+  "attendance:mark",
+  "safety:read_status",
+  "safety:verify_checkin",
+  "location:request_guardian",
+  "fees:read",
+  "fees:manage",
+  "accounting:read",
+  "accounting:post",
+  "communication:read",
+  "communication:send",
+  "academics:read",
+  "academics:manage",
+  "audit:read",
+] as const;
+export type PermissionCode = (typeof PERMISSION_CODES)[number];
+
+export const INSTITUTION_TYPES = [
+  "tuition_centre",
+  "private_education_centre",
+  "school",
+  "college",
+  "montessori",
+  "vocational",
+  "multi_branch_academy",
+] as const;
+export type InstitutionType = (typeof INSTITUTION_TYPES)[number];
+
+export const JOURNEY_STATES = [
+  "scheduled",
+  "journey_started",
+  "in_transit",
+  "arrival_pending_confirmation",
+  "arrival_confirmed",
+  "late_or_overdue",
+  "institution_departure",
+  "home_arrival_confirmed",
+  "journey_completed",
+  "location_unavailable",
+] as const;
+export type JourneyState = (typeof JOURNEY_STATES)[number];
+export const journeyStateSchema = z.enum(JOURNEY_STATES);
+
+export const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+export const hexColorSchema = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, "Color must be a 6-digit hex value like #0F766E");
+
+export const createInstitutionSchema = z.object({
+  name: z.string().trim().min(2).max(160),
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/, "Slug must contain lowercase letters, numbers, and hyphens only"),
+  institutionType: z.enum(INSTITUTION_TYPES).default("tuition_centre"),
+  primaryColor: hexColorSchema.default("#0F766E"),
+  defaultLocale: localeSchema.default("en"),
+  defaultBranchName: z.string().trim().min(2).max(120).default("Main Branch"),
+  defaultBranchCity: z.string().trim().min(2).max(80).default("Colombo"),
+  phone: z.string().trim().max(30).optional(),
+  email: z.string().email().optional(),
+});
+export type CreateInstitutionInput = z.infer<typeof createInstitutionSchema>;
+
+export const updateInstitutionSchema = z.object({
+  name: z.string().trim().min(2).max(160).optional(),
+  institutionType: z.enum(INSTITUTION_TYPES).optional(),
+  primaryColor: hexColorSchema.optional(),
+  defaultLocale: localeSchema.optional(),
+  phone: z.string().trim().max(30).nullable().optional(),
+  email: z.string().email().nullable().optional(),
+  address: z.string().trim().max(300).nullable().optional(),
+});
+export type UpdateInstitutionInput = z.infer<typeof updateInstitutionSchema>;
+
+export const createBranchSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  code: z
+    .string()
+    .trim()
+    .min(2)
+    .max(24)
+    .regex(/^[A-Z0-9_-]+$/, "Code must be uppercase alphanumeric"),
+  city: z.string().trim().min(2).max(80),
+  address: z.string().trim().max(300).optional(),
+  phone: z.string().trim().max(30).optional(),
+});
+export type CreateBranchInput = z.infer<typeof createBranchSchema>;
+
+export const createMembershipSchema = z.object({
+  email: z.string().email(),
+  fullName: z.string().trim().min(2).max(120).optional(),
+  roleCode: roleCodeSchema.refine((r) => r !== "platform_super_admin", {
+    message: "Cannot assign platform_super_admin via institution membership endpoint",
+  }),
+  branchId: z.string().uuid().nullable().optional(),
+});
+export type CreateMembershipInput = z.infer<typeof createMembershipSchema>;
+
+export const switchInstitutionSchema = z.object({
+  institutionId: z.string().uuid(),
+});
+
+export const signInSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8).max(128),
+});
+
+/**
+ * Future React Native + Expo Student Safety Companion telemetry contract (EDU-12).
+ * Explicitly distinguishes browser foreground estimates from native companion samples
+ * and never equates GPS alone with physical arrival verification.
+ */
+export const locationSampleContractSchema = z.object({
+  studentId: z.string().uuid(),
+  journeySessionId: z.string().uuid().nullable(),
+  source: z.enum(["web_foreground_gps", "native_companion_gps", "manual_checkin", "qr_gate"]),
+  latitude: z.number().min(-90).max(90).nullable(),
+  longitude: z.number().min(-180).max(180).nullable(),
+  accuracyMeters: z.number().min(0).max(50000).nullable(),
+  observedAt: z.string().datetime(),
+  isConfirmedArrival: z.boolean(),
+});
+export type LocationSampleContract = z.infer<typeof locationSampleContractSchema>;
+
+export interface MembershipSummaryDto {
+  membershipId: string;
+  institutionId: string;
+  institutionName: string;
+  institutionSlug: string;
+  primaryColor: string;
+  branchId: string | null;
+  branchName: string | null;
+  roleCode: RoleCode;
+  status: "active" | "invited" | "suspended";
+}
+
+export interface AuthMeDto {
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    preferredLocale: Locale;
+    twoFactorEnabled: boolean;
+    isDemoAccount: boolean;
+  };
+  activeInstitution: {
+    id: string;
+    name: string;
+    slug: string;
+    institutionType: InstitutionType;
+    primaryColor: string;
+    currency: string;
+    timezone: string;
+    defaultLocale: Locale;
+  } | null;
+  activeRole: RoleCode | null;
+  activeBranchId: string | null;
+  permissions: PermissionCode[];
+  memberships: MembershipSummaryDto[];
+}
+
+export interface DashboardCardDto {
+  id: string;
+  labelKey: string;
+  value: string;
+  sublabel?: string;
+  tone: "neutral" | "positive" | "warning" | "info";
+}
+
+export interface DashboardPayloadDto {
+  roleCode: RoleCode;
+  institutionName: string;
+  branchName: string | null;
+  academicYearLabel: string | null;
+  timezone: string;
+  currency: string;
+  cards: DashboardCardDto[];
+  quickActions: Array<{
+    id: string;
+    labelKey: string;
+    href: string;
+    available: boolean;
+    phaseTag?: string;
+  }>;
+  safetySnapshot: Array<{
+    studentId: string;
+    studentName: string;
+    journeyState: JourneyState;
+    lastVerifiedEventAt: string | null;
+    verificationMethod: "qr_checkin" | "teacher_verified" | "guardian_manual" | "none";
+    locationFreshnessNote: string;
+  }>;
+  recentAudit: Array<{
+    id: string;
+    action: string;
+    entityType: string;
+    createdAt: string;
+  }>;
+}
+
+export interface ApiErrorDto {
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+}

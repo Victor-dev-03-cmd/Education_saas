@@ -1,0 +1,37 @@
+{
+  "name": "education-os",
+  "private": true,
+  "version": "0.1.0",
+  "description": "EducationOS — Mobile-first Multi-Tenant Education ERP & Student Safety SaaS Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "bun --watch apps/api/src/index.ts",
+    "dev:web": "bun --cwd apps/web dev",
+    "dev:worker": "bun --watch apps/worker/src/index.ts",
+    "dev": "bun run scripts/dev.ts",
+    "build": "bun --cwd apps/web build && bun run typecheck",
+    "start:api": "bun apps/api/src/index.ts",
+    "start:web": "bun --cwd apps/web start",
+    "start:worker": "bun apps/worker/src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && bun --cwd apps/web typecheck",
+    "lint": "bun run scripts/lint.ts",
+    "db:generate": "bun --cwd packages/database db:generate",
+    "db:migrate": "bun --cwd packages/database db:migrate",
+    "db:seed": "bun --cwd packages/database db:seed",
+    "test:unit": "bun test tests/unit",
+    "test:integration": "bun test tests/integration",
+    "test:security": "bun test tests/security",
+    "test": "bun test tests/unit tests/integration tests/security",
+    "test:e2e": "bunx playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/bun": "^1.2.15",
+    "@types/react": "^19.1.4",
+    "drizzle-orm": "^0.41.0",
+    "typescript": "^5.8.3"
+  }
+}

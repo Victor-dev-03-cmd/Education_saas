@@ -1,0 +1,12 @@
+{
+  "name": "@education-os/security",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@education-os/contracts": "workspace:*",
+    "@education-os/database": "workspace:*"
+  }
+}

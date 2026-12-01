@@ -1,0 +1,21 @@
+{
+  "name": "@education-os/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts"
+  },
+  "dependencies": {
+    "@education-os/auth": "workspace:*",
+    "@education-os/config": "workspace:*",
+    "@education-os/contracts": "workspace:*",
+    "@education-os/database": "workspace:*",
+    "@education-os/domain": "workspace:*",
+    "@education-os/security": "workspace:*",
+    "drizzle-orm": "^0.41.0",
+    "hono": "^4.7.10",
+    "zod": "^3.24.4"
+  }
+}
